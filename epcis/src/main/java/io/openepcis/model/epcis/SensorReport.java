@@ -49,6 +49,7 @@ public class SensorReport implements Serializable, NamespaceContextAware {
   @JsonSerialize(using = OffsetDateTimeSerializer.class)
   private OffsetDateTime time;
   @XmlAttribute
+  @XmlJavaTypeAdapter(PlainDecimalAdapter.class)
   private Double value;
   @XmlAttribute
   private String component;
@@ -61,16 +62,22 @@ public class SensorReport implements Serializable, NamespaceContextAware {
   @XmlAttribute
   private URI uriValue;
   @XmlAttribute
+  @XmlJavaTypeAdapter(PlainDecimalAdapter.class)
   private Double minValue;
   @XmlAttribute
+  @XmlJavaTypeAdapter(PlainDecimalAdapter.class)
   private Double maxValue;
   @XmlAttribute
+  @XmlJavaTypeAdapter(PlainDecimalAdapter.class)
   private Double meanValue;
   @XmlAttribute
+  @XmlJavaTypeAdapter(PlainDecimalAdapter.class)
   private Double sDev;
   @XmlAttribute
+  @XmlJavaTypeAdapter(PlainDecimalAdapter.class)
   private Double percRank;
   @XmlAttribute
+  @XmlJavaTypeAdapter(PlainDecimalAdapter.class)
   private Double percValue;
   @XmlAttribute
   private URI deviceID;
@@ -133,27 +140,56 @@ public class SensorReport implements Serializable, NamespaceContextAware {
       anyAttributes.forEach((key, value1) -> this.userExtensions.put(CommonExtensionModifier.getNamespacePrefix(key, namespaceContext), value1));
       anyAttributes = new HashMap<>();
     }
-    // If type value contains the GS1:MT- then remove it during XML->JSON conversion
-    if (type != null && (type.toString().contains("gs1:MT-") || type.toString().contains("gs1:AT-"))) {
-      type = URI.create(type.toString().substring(type.toString().lastIndexOf("-") + 1));
-    } else if (type != null && type.toString().contains("gs1:")) {
-      type = URI.create(type.toString().substring(type.toString().lastIndexOf(":") + 1));
+    // XML->JSON: a GS1 measurement type (gs1:Temperature, gs1:MT-Temperature, gs1:AT-...) becomes
+    // the bare JSON-LD term. Any other value - a CURIE of another namespace (eubat:StateOfHealth)
+    // or an absolute URI - is an extension type and is kept as it is.
+    if (type != null) {
+      type = URI.create(toJsonSensorType(type.toString()));
     }
-    // If component value is present then remove the namespaces before it
-    if (component != null && component.contains(EXAMPLE)) {
-      component = component.substring(component.lastIndexOf(":") + 1);
+    // If component carries the example: prefix added on JSON->XML, remove exactly that prefix
+    if (component != null && component.startsWith(EXAMPLE)) {
+      component = component.substring(EXAMPLE.length());
     }
   }
 
   public void beforeMarshal(Marshaller m) {
-    // if type does not contain gs1: then add it during JSON->XML conversion
-    if (type != null && !type.toString().contains("gs1")) {
-      type = URI.create("gs1:" + type);
+    // JSON->XML: only a bare GS1 term (Temperature) gets the gs1: prefix. A CURIE of another
+    // namespace (eubat:StateOfHealth) or an absolute URI already names its vocabulary and must
+    // not be prefixed, or the result (gs1:eubat:StateOfHealth) is a different, wrong IRI.
+    if (type != null) {
+      type = URI.create(toXmlSensorType(type.toString()));
     }
-    // If component does not contain the example: then add it during JSON->XML conversion
-    if (component != null && !component.contains(EXAMPLE)) {
+    // Only a bare component term gets the example: prefix; a URI or CURIE stays untouched
+    if (component != null && !component.startsWith(EXAMPLE) && !component.contains(":")) {
       component = EXAMPLE + component;
     }
+  }
+
+  private static final String GS1_PREFIX = "gs1:";
+  private static final String GS1_VOC = "https://ref.gs1.org/voc/";
+
+  /** XML form of a sensor type: bare GS1 terms get gs1:, anything with a scheme or prefix is kept. */
+  static String toXmlSensorType(final String type) {
+    return type.contains(":") ? type : GS1_PREFIX + type;
+  }
+
+  /**
+   * JSON form of a sensor type: gs1:X, gs1:MT-X, gs1:AT-X and https://ref.gs1.org/voc/X become X,
+   * anything else is kept.
+   */
+  static String toJsonSensorType(final String type) {
+    final String local;
+    if (type.startsWith(GS1_PREFIX)) {
+      local = type.substring(GS1_PREFIX.length());
+    } else if (type.startsWith(GS1_VOC) && type.indexOf(':', GS1_VOC.length()) < 0) {
+      local = type.substring(GS1_VOC.length());
+    } else {
+      return type;
+    }
+    if (local.startsWith("MT-") || local.startsWith("AT-")) {
+      return local.substring(3);
+    }
+    return local;
   }
 
   private static Map<String, Object> $default$userExtensions() {
