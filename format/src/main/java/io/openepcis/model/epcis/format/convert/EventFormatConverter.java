@@ -554,6 +554,7 @@ public final class EventFormatConverter {
         .endTime(m.getEndTime())
         .dataProcessingMethod(m.getDataProcessingMethod())
         .bizRules(m.getBizRules())
+        .anyAttributes(m.getAnyAttributes()) // extension attributes read from JSON (example:x) are only in anyAttributes
         .userExtensions(UserExtensionFormatUtil.translate(m.getUserExtensions(), epcFormat, ctx))
         .innerUserExtensions(
             UserExtensionFormatUtil.translate(m.getInnerUserExtensions(), epcFormat, ctx))
@@ -603,6 +604,7 @@ public final class EventFormatConverter {
         .percValue(r.getPercValue())
         .uom(r.getUom())
         .bizRules(r.getBizRules())
+        .anyAttributes(r.getAnyAttributes()) // extension attributes read from JSON (example:x) are only in anyAttributes
         .userExtensions(UserExtensionFormatUtil.translate(r.getUserExtensions(), epcFormat, ctx))
         .innerUserExtensions(
             UserExtensionFormatUtil.translate(r.getInnerUserExtensions(), epcFormat, ctx))
