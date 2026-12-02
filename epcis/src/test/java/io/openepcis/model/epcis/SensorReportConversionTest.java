@@ -20,12 +20,15 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 
 import io.openepcis.model.epcis.modifier.PlainDecimalAdapter;
+import io.openepcis.model.epcis.util.ConversionNamespaceContext;
 import jakarta.xml.bind.JAXBContext;
 import jakarta.xml.bind.JAXBElement;
 import jakarta.xml.bind.Marshaller;
 import java.io.StringReader;
 import java.io.StringWriter;
 import java.net.URI;
+import java.util.HashMap;
+import java.util.Map;
 import javax.xml.namespace.QName;
 import javax.xml.transform.stream.StreamSource;
 import org.junit.jupiter.api.DisplayName;
@@ -133,5 +136,20 @@ class SensorReportConversionTest {
     // JSON -> XML: a bare term is a CBV component and gets its CBV URI, a URI or CURIE stays as written
     report.beforeMarshal(null);
     assertEquals(xml, report.getComponent());
+  }
+
+  @Test
+  void extensionAttributeKeepsItsPrefix() {
+    final ConversionNamespaceContext context = new ConversionNamespaceContext();
+    context.populateDocumentNamespaces("https://example.com/ns/", "ex");
+    final SensorReport report = new SensorReport();
+    report.setNamespaceContext(context);
+    report.setAnyAttributes(new HashMap<>(Map.of(
+            new QName("https://example.com/ns/", "meta"), "m1",
+            new QName("https://ref.gs1.org/voc/", "attr"), "g")));
+
+    // XML -> JSON: the declared prefix and the standard gs1 prefix, never one derived from the URI (ns:, voc:)
+    report.afterUnmarshal(null, null);
+    assertEquals(Map.of("ex:meta", "m1", "gs1:attr", "g"), report.getUserExtensions());
   }
 }
