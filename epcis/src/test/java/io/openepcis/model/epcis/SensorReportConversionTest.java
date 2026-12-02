@@ -104,4 +104,34 @@ class SensorReportConversionTest {
     assertEquals(0.000212, back.getValue());
     assertEquals("https://www.example.com/components/cell-11", back.getComponent());
   }
+
+  @Test
+  void prefixedComponentStaysAsWritten() {
+    final SensorReport report = new SensorReport();
+    report.setComponent("example:x");
+
+    // XML -> JSON: the user prefix must stay, a bare "x" would mean the CBV term Comp-x
+    report.afterUnmarshal(null, null);
+    assertEquals("example:x", report.getComponent());
+  }
+
+  @ParameterizedTest(name = "{0} -> {1}")
+  @CsvSource({
+          "x, https://ref.gs1.org/cbv/Comp-x",
+          "spherical_radius, https://ref.gs1.org/cbv/Comp-spherical_radius",
+          "future_term, https://ref.gs1.org/cbv/Comp-future_term",
+          "cbv:Comp-x, cbv:Comp-x",
+          "https://ref.gs1.org/cbv/Comp-x, https://ref.gs1.org/cbv/Comp-x",
+          "ex:x, ex:x",
+          "https://example.com/comp/x, https://example.com/comp/x",
+          "urn:example:comp:x, urn:example:comp:x"
+  })
+  void componentForXml(final String json, final String xml) {
+    final SensorReport report = new SensorReport();
+    report.setComponent(json);
+
+    // JSON -> XML: a bare term is a CBV component and gets its CBV URI, a URI or CURIE stays as written
+    report.beforeMarshal(null);
+    assertEquals(xml, report.getComponent());
+  }
 }

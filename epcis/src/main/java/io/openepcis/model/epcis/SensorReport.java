@@ -17,6 +17,7 @@ package io.openepcis.model.epcis;
 
 import com.fasterxml.jackson.annotation.*;
 import com.fasterxml.jackson.databind.annotation.JsonSerialize;
+import io.openepcis.constants.EPCIS;
 import io.openepcis.model.epcis.modifier.*;
 import io.openepcis.model.epcis.util.ConversionNamespaceContext;
 import io.openepcis.model.epcis.util.NamespaceContextAware;
@@ -130,7 +131,7 @@ public class SensorReport implements Serializable, NamespaceContextAware {
     return sDev;
   }
 
-  private static final String EXAMPLE = "example:";
+  private static final String CBV_COMPONENT = EPCIS.GS1_CBV_DOMAIN + "Comp-";
 
   public void afterUnmarshal(Unmarshaller m, Object parent) {
     // If there are any user-defined attributes in Sensor Metadata then read them and write to
@@ -146,10 +147,6 @@ public class SensorReport implements Serializable, NamespaceContextAware {
     if (type != null) {
       type = URI.create(toJsonSensorType(type.toString()));
     }
-    // If component carries the example: prefix added on JSON->XML, remove exactly that prefix
-    if (component != null && component.startsWith(EXAMPLE)) {
-      component = component.substring(EXAMPLE.length());
-    }
   }
 
   public void beforeMarshal(Marshaller m) {
@@ -159,9 +156,9 @@ public class SensorReport implements Serializable, NamespaceContextAware {
     if (type != null) {
       type = URI.create(toXmlSensorType(type.toString()));
     }
-    // Only a bare component term gets the example: prefix; a URI or CURIE stays untouched
-    if (component != null && !component.startsWith(EXAMPLE) && !component.contains(":")) {
-      component = EXAMPLE + component;
+    // A bare component (x) is the CBV term, so XML gets its CBV URI; a URI or CURIE stays untouched
+    if (component != null && !component.contains(":")) {
+      component = CBV_COMPONENT + component;
     }
   }
 
