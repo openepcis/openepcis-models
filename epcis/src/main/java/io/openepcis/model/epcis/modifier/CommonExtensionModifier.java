@@ -311,8 +311,17 @@ public class CommonExtensionModifier {
         final Map<String, String> allNamespaces = nsContext != null ? nsContext.getAllNamespaces() : Collections.emptyMap();
         // Try to find a prefix directly mapped to the namespace URI
         String prefix = allNamespaces.get(namespace.getNamespaceURI());
-        // If the prefix is not found then get the prefix from the namespaceURI by extracting the
-        // trailing values
+
+        // A standard namespace (gs1, cbv, ...) is kept out of the context, so take its prefix from the EPCIS defaults
+        if (StringUtils.isBlank(prefix)) {
+            prefix = EPCIS.EPCIS_DEFAULT_NAMESPACES.entrySet().stream()
+                    .filter(entry -> namespace.getNamespaceURI().equals(entry.getValue()))
+                    .map(Map.Entry::getKey)
+                    .findFirst()
+                    .orElse(null);
+        }
+
+        // If the prefix is not found then get the prefix from the namespaceURI by extracting the trailing values
         if (StringUtils.isBlank(prefix)) {
             // Remove trailing '/' if present for uniform handling and build the prefix
             final String namespaceURI = namespace.getNamespaceURI();

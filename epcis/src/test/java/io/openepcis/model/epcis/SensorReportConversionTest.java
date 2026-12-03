@@ -20,12 +20,15 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 
 import io.openepcis.model.epcis.modifier.PlainDecimalAdapter;
+import io.openepcis.model.epcis.util.ConversionNamespaceContext;
 import jakarta.xml.bind.JAXBContext;
 import jakarta.xml.bind.JAXBElement;
 import jakarta.xml.bind.Marshaller;
 import java.io.StringReader;
 import java.io.StringWriter;
 import java.net.URI;
+import java.util.HashMap;
+import java.util.Map;
 import javax.xml.namespace.QName;
 import javax.xml.transform.stream.StreamSource;
 import org.junit.jupiter.api.DisplayName;
@@ -103,5 +106,50 @@ class SensorReportConversionTest {
     assertEquals(URI.create("eubat:InitialCellInternalResistance"), back.getType());
     assertEquals(0.000212, back.getValue());
     assertEquals("https://www.example.com/components/cell-11", back.getComponent());
+  }
+
+  @Test
+  void prefixedComponentStaysAsWritten() {
+    final SensorReport report = new SensorReport();
+    report.setComponent("example:x");
+
+    // XML -> JSON: the user prefix must stay, a bare "x" would mean the CBV term Comp-x
+    report.afterUnmarshal(null, null);
+    assertEquals("example:x", report.getComponent());
+  }
+
+  @ParameterizedTest(name = "{0} -> {1}")
+  @CsvSource({
+          "x, https://ref.gs1.org/cbv/Comp-x",
+          "spherical_radius, https://ref.gs1.org/cbv/Comp-spherical_radius",
+          "future_term, https://ref.gs1.org/cbv/Comp-future_term",
+          "cbv:Comp-x, cbv:Comp-x",
+          "https://ref.gs1.org/cbv/Comp-x, https://ref.gs1.org/cbv/Comp-x",
+          "ex:x, ex:x",
+          "https://example.com/comp/x, https://example.com/comp/x",
+          "urn:example:comp:x, urn:example:comp:x"
+  })
+  void componentForXml(final String json, final String xml) {
+    final SensorReport report = new SensorReport();
+    report.setComponent(json);
+
+    // JSON -> XML: a bare term is a CBV component and gets its CBV URI, a URI or CURIE stays as written
+    report.beforeMarshal(null);
+    assertEquals(xml, report.getComponent());
+  }
+
+  @Test
+  void extensionAttributeKeepsItsPrefix() {
+    final ConversionNamespaceContext context = new ConversionNamespaceContext();
+    context.populateDocumentNamespaces("https://example.com/ns/", "ex");
+    final SensorReport report = new SensorReport();
+    report.setNamespaceContext(context);
+    report.setAnyAttributes(new HashMap<>(Map.of(
+            new QName("https://example.com/ns/", "meta"), "m1",
+            new QName("https://ref.gs1.org/voc/", "attr"), "g")));
+
+    // XML -> JSON: the declared prefix and the standard gs1 prefix, never one derived from the URI (ns:, voc:)
+    report.afterUnmarshal(null, null);
+    assertEquals(Map.of("ex:meta", "m1", "gs1:attr", "g"), report.getUserExtensions());
   }
 }

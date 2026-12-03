@@ -19,24 +19,18 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import io.openepcis.model.epcis.Action;
-import io.openepcis.model.epcis.AggregationEvent;
-import io.openepcis.model.epcis.AssociationEvent;
-import io.openepcis.model.epcis.BizLocation;
-import io.openepcis.model.epcis.DestinationList;
-import io.openepcis.model.epcis.EPCISEvent;
-import io.openepcis.model.epcis.ObjectEvent;
-import io.openepcis.model.epcis.QuantityList;
-import io.openepcis.model.epcis.ReadPoint;
-import io.openepcis.model.epcis.SourceList;
-import io.openepcis.model.epcis.TransactionEvent;
-import io.openepcis.model.epcis.TransformationEvent;
+import io.openepcis.model.epcis.*;
 import io.openepcis.model.epcis.format.CBVFormat;
 import io.openepcis.model.epcis.format.EPCFormat;
 import io.openepcis.model.epcis.format.FormatPreference;
 import java.net.URI;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
+
 import org.junit.jupiter.api.Test;
+
+import javax.xml.namespace.QName;
 
 class EventFormatConverterTest {
 
@@ -92,6 +86,30 @@ class EventFormatConverterTest {
     assertEquals(URN_PARTY, urn.getSourceList().get(0).getSource());
     assertEquals(URN_SDT, urn.getSourceList().get(0).getType());
     assertTrue(urn.getReadPoint().getId().toString().startsWith("urn:"));
+  }
+
+  @Test
+  void sensorExtensionAttributesFromJsonAreKept() {
+    // JSON reads "example:x" sensor attributes into anyAttributes, keyed exactly like this
+    final Map<QName, Object> metadataAttributes = new HashMap<>(Map.of(new QName("example:someFurtherMetaData"), "someText"));
+    final Map<QName, Object> reportAttributes = new HashMap<>(Map.of(new QName("example:cv"), "123"));
+    final ObjectEvent event =
+            ObjectEvent.objectEventBuilder()
+                    .action(Action.OBSERVE)
+                    .epcList(List.of(URN_EPC))
+                    .sensorElementList(
+                            List.of(
+                                    SensorElementList.builder()
+                                            .sensorMetadata(SensorMetadata.builder().anyAttributes(metadataAttributes).build())
+                                            .sensorReport(List.of(SensorReport.builder().anyAttributes(reportAttributes).build()))
+                                            .build()))
+                    .build();
+
+    final ObjectEvent translated = (ObjectEvent) EventFormatConverter.translate(event, DL_WEBURI, null);
+    final SensorElementList sensor = translated.getSensorElementList().get(0);
+
+    assertEquals(metadataAttributes, sensor.getSensorMetadata().getAnyAttributes());
+    assertEquals(reportAttributes, sensor.getSensorReport().get(0).getAnyAttributes());
   }
 
   @Test
