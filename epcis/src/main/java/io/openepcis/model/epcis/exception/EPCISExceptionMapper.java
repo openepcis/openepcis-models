@@ -16,6 +16,7 @@
 package io.openepcis.model.epcis.exception;
 
 import static io.openepcis.model.epcis.exception.ExceptionMessages.*;
+import io.openepcis.model.rest.exception.ProblemResponses;
 import io.openepcis.model.rest.ProblemResponseBody;
 import org.jboss.resteasy.reactive.RestResponse;
 import org.jboss.resteasy.reactive.server.ServerExceptionMapper;
@@ -36,7 +37,7 @@ public class EPCISExceptionMapper {
     responseBody.title(RESOURCE_ALREADY_EXISTS);
     responseBody.setStatus(409);
     responseBody.setDetail(exception.getMessage());
-    return RestResponse.status(RestResponse.Status.CONFLICT, responseBody);
+    return ProblemResponses.of(RestResponse.Status.CONFLICT, responseBody);
   }
 
   @ServerExceptionMapper
@@ -47,7 +48,7 @@ public class EPCISExceptionMapper {
     responseBody.title(VALIDATION_FAILED);
     responseBody.setStatus(400);
     responseBody.setDetail(exception.getMessage());
-    return RestResponse.status(RestResponse.Status.BAD_REQUEST, responseBody);
+    return ProblemResponses.of(RestResponse.Status.BAD_REQUEST, responseBody);
   }
 
   @ServerExceptionMapper
@@ -58,7 +59,7 @@ public class EPCISExceptionMapper {
     responseBody.title(QUERY_PARAMS_NOT_AS_EXPECTED);
     responseBody.setStatus(400);
     responseBody.setDetail(exception.getMessage());
-    return RestResponse.status(RestResponse.Status.BAD_REQUEST, responseBody);
+    return ProblemResponses.of(RestResponse.Status.BAD_REQUEST, responseBody);
   }
 
   @ServerExceptionMapper
@@ -70,7 +71,7 @@ public class EPCISExceptionMapper {
     responseBody.setStatus(415);
     responseBody.setDetail(exception.getMessage());
     // Was BAD_REQUEST, which contradicted the 415 in the body of the very same response.
-    return RestResponse.status(RestResponse.Status.UNSUPPORTED_MEDIA_TYPE, responseBody);
+    return ProblemResponses.of(RestResponse.Status.UNSUPPORTED_MEDIA_TYPE, responseBody);
   }
 
   @ServerExceptionMapper
@@ -82,7 +83,7 @@ public class EPCISExceptionMapper {
     // The response is 403; the body said 400.
     responseBody.setStatus(403);
     responseBody.setDetail(exception.getMessage());
-    return RestResponse.status(RestResponse.Status.FORBIDDEN, responseBody);
+    return ProblemResponses.of(RestResponse.Status.FORBIDDEN, responseBody);
   }
 
   @ServerExceptionMapper
@@ -93,7 +94,7 @@ public class EPCISExceptionMapper {
     responseBody.title(INVALID_SUBSCRIPTION_CONTROL);
     responseBody.setStatus(400);
     responseBody.setDetail(exception.getMessage());
-    return RestResponse.status(RestResponse.Status.BAD_REQUEST, responseBody);
+    return ProblemResponses.of(RestResponse.Status.BAD_REQUEST, responseBody);
   }
 
   @ServerExceptionMapper
@@ -104,7 +105,7 @@ public class EPCISExceptionMapper {
     responseBody.title(VALIDATION_FAILED);
     responseBody.setStatus(400);
     responseBody.setDetail(exception.getMessage());
-    return RestResponse.status(RestResponse.Status.BAD_REQUEST, responseBody);
+    return ProblemResponses.of(RestResponse.Status.BAD_REQUEST, responseBody);
   }
 
   @ServerExceptionMapper
@@ -115,7 +116,7 @@ public class EPCISExceptionMapper {
     responseBody.title(NO_SUBSCRIPTION_FOUND);
     responseBody.setStatus(404);
     responseBody.setDetail(exception.getMessage());
-    return RestResponse.status(RestResponse.Status.NOT_FOUND, responseBody);
+    return ProblemResponses.of(RestResponse.Status.NOT_FOUND, responseBody);
   }
 
   @ServerExceptionMapper
@@ -126,7 +127,7 @@ public class EPCISExceptionMapper {
     responseBody.title(INVALID_EVENT_TYPE);
     responseBody.setStatus(404);
     responseBody.setDetail(exception.getMessage());
-    return RestResponse.status(RestResponse.Status.NOT_FOUND, responseBody);
+    return ProblemResponses.of(RestResponse.Status.NOT_FOUND, responseBody);
   }
 
   @ServerExceptionMapper
@@ -137,7 +138,7 @@ public class EPCISExceptionMapper {
     responseBody.title("REST Exception");
     responseBody.setStatus(exception.getStatus());
     responseBody.setDetail(exception.getMessage());
-    return RestResponse.status(RestResponse.Status.fromStatusCode(exception.getStatus()), responseBody);
+    return ProblemResponses.of(RestResponse.Status.fromStatusCode(exception.getStatus()), responseBody);
   }
 
   @ServerExceptionMapper
@@ -148,7 +149,7 @@ public class EPCISExceptionMapper {
     responseBody.title(SEARCH_RESULT_SIZE_TOO_LARGE_NARROW_DOWN_THE_SEARCH_CRITERIA);
     responseBody.setStatus(exception.getStatus());
     responseBody.setDetail(exception.getMessage());
-    return RestResponse.status(RestResponse.Status.fromStatusCode(exception.getStatus()), responseBody);
+    return ProblemResponses.of(RestResponse.Status.fromStatusCode(exception.getStatus()), responseBody);
   }
 
   @ServerExceptionMapper
@@ -159,7 +160,7 @@ public class EPCISExceptionMapper {
     responseBody.title(RESOURCE_NOT_FOUND);
     responseBody.setStatus(404);
     responseBody.setDetail(exception.getMessage());
-    return RestResponse.status(RestResponse.Status.NOT_FOUND, responseBody);
+    return ProblemResponses.of(RestResponse.Status.NOT_FOUND, responseBody);
   }
 
   @ServerExceptionMapper
@@ -170,7 +171,7 @@ public class EPCISExceptionMapper {
     responseBody.title(RESOURCE_NOT_FOUND);
     responseBody.setStatus(404);
     responseBody.setDetail(exception.getMessage());
-    return RestResponse.status(RestResponse.Status.NOT_FOUND, responseBody);
+    return ProblemResponses.of(RestResponse.Status.NOT_FOUND, responseBody);
   }
 
   @ServerExceptionMapper
@@ -181,7 +182,7 @@ public class EPCISExceptionMapper {
     responseBody.title(SERVER_CANT_RETURN_RESPONSE_AS_EXPECTED);
     responseBody.setStatus(406);
     responseBody.setDetail(exception.getMessage());
-    return RestResponse.status(RestResponse.Status.NOT_ACCEPTABLE, responseBody);
+    return ProblemResponses.of(RestResponse.Status.NOT_ACCEPTABLE, responseBody);
   }
 
   @ServerExceptionMapper
@@ -192,7 +193,7 @@ public class EPCISExceptionMapper {
     responseBody.title(CAPTURE_PAYLOAD_TOO_LARGE);
     responseBody.setStatus(413);
     responseBody.setDetail(exception.getMessage());
-    return RestResponse.status(RestResponse.Status.PAYLOAD_TOO_LARGE, responseBody);
+    return ProblemResponses.of(RestResponse.Status.PAYLOAD_TOO_LARGE, responseBody);
   }
 
   @ServerExceptionMapper
@@ -203,7 +204,7 @@ public class EPCISExceptionMapper {
     responseBody.title(exception.getMessage());
     responseBody.setStatus(501);
     responseBody.setDetail(exception.getMessage());
-    return RestResponse.status(RestResponse.Status.NOT_IMPLEMENTED, responseBody);
+    return ProblemResponses.of(RestResponse.Status.NOT_IMPLEMENTED, responseBody);
   }
 
   @ServerExceptionMapper
@@ -214,6 +215,6 @@ public class EPCISExceptionMapper {
     responseBody.title(exception.getClass().getSimpleName());
     responseBody.setStatus(RestResponse.Status.INTERNAL_SERVER_ERROR.getStatusCode());
     responseBody.setDetail(exception.getMessage());
-    return RestResponse.status(RestResponse.Status.INTERNAL_SERVER_ERROR, responseBody);
+    return ProblemResponses.of(RestResponse.Status.INTERNAL_SERVER_ERROR, responseBody);
   }
 }

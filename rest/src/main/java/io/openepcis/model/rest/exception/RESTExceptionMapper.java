@@ -16,6 +16,7 @@
 package io.openepcis.model.rest.exception;
 
 import static io.openepcis.model.rest.exception.RESTExceptionMessages.*;
+import io.openepcis.model.rest.exception.ProblemResponses;
 import io.openepcis.core.exception.*;
 import io.openepcis.core.exception.SecurityException;
 import io.openepcis.model.rest.ProblemResponseBody;
@@ -41,12 +42,12 @@ public class RESTExceptionMapper {
   public final RestResponse<ProblemResponseBody> mapException(final WebApplicationException exception) {
     log.debug(exception.getMessage(), exception);
     final ProblemResponseBody responseBody = ProblemResponseBody.fromException(exception);
-    return RestResponse.status(exception.getResponse().getStatusInfo(), responseBody);
+    return ProblemResponses.of(exception.getResponse().getStatusInfo(), responseBody);
   }
 
   public static RestResponse<ProblemResponseBody> createResponse(final Throwable exception, RestResponse.Status status) {
     final ProblemResponseBody responseBody = ProblemResponseBody.fromException(exception, status);
-    return RestResponse.status(status, responseBody);
+    return ProblemResponses.of(status, responseBody);
   }
 
   @ServerExceptionMapper
@@ -57,7 +58,7 @@ public class RESTExceptionMapper {
     responseBody.title(INVALID_URI);
     responseBody.setStatus(400);
     responseBody.setDetail(exception.getMessage());
-    return RestResponse.status(RestResponse.Status.BAD_REQUEST, responseBody);
+    return ProblemResponses.of(RestResponse.Status.BAD_REQUEST, responseBody);
   }
 
   @ServerExceptionMapper
@@ -68,7 +69,7 @@ public class RESTExceptionMapper {
     responseBody.title(ACCESS_DENIED);
     responseBody.setStatus(401);
     responseBody.setDetail(exception.getMessage());
-    return RestResponse.status(RestResponse.Status.UNAUTHORIZED, responseBody);
+    return ProblemResponses.of(RestResponse.Status.UNAUTHORIZED, responseBody);
   }
 
   @ServerExceptionMapper
@@ -79,7 +80,7 @@ public class RESTExceptionMapper {
     responseBody.title(RESOURCE_DOES_NOT_EXIST);
     responseBody.setStatus(404);
     responseBody.setDetail(exception.getMessage());
-    return RestResponse.status(RestResponse.Status.NOT_FOUND, responseBody);
+    return ProblemResponses.of(RestResponse.Status.NOT_FOUND, responseBody);
   }
 
   @ServerExceptionMapper
@@ -91,7 +92,7 @@ public class RESTExceptionMapper {
     responseBody.title(SERVER_SIDE_ERROR_OCCURRED);
     responseBody.setStatus(500);
     responseBody.setDetail(exception.getMessage());
-    return RestResponse.status(RestResponse.Status.INTERNAL_SERVER_ERROR, responseBody);
+    return ProblemResponses.of(RestResponse.Status.INTERNAL_SERVER_ERROR, responseBody);
   }
 
   @ServerExceptionMapper
@@ -102,7 +103,7 @@ public class RESTExceptionMapper {
     responseBody.title(ERROR_IN_DATA_FORMAT);
     responseBody.setStatus(406);
     responseBody.setDetail(exception.getMessage());
-    return RestResponse.status(RestResponse.Status.NOT_ACCEPTABLE, responseBody);
+    return ProblemResponses.of(RestResponse.Status.NOT_ACCEPTABLE, responseBody);
   }
 
   @ServerExceptionMapper
@@ -113,7 +114,7 @@ public class RESTExceptionMapper {
     responseBody.title(VALIDATION_FAILED);
     responseBody.setStatus(400);
     responseBody.setDetail(exception.getMessage());
-    return RestResponse.status(RestResponse.Status.BAD_REQUEST, responseBody);
+    return ProblemResponses.of(RestResponse.Status.BAD_REQUEST, responseBody);
   }
 
   @ServerExceptionMapper
@@ -124,7 +125,7 @@ public class RESTExceptionMapper {
     responseBody.title(ACCESS_DENIED);
     responseBody.setStatus(401);
     responseBody.setDetail(exception.getMessage());
-    return RestResponse.status(RestResponse.Status.UNAUTHORIZED, responseBody);
+    return ProblemResponses.of(RestResponse.Status.UNAUTHORIZED, responseBody);
   }
 
   @ServerExceptionMapper
@@ -135,6 +136,6 @@ public class RESTExceptionMapper {
     responseBody.title(RESOURCE_ALREADY_EXISTS);
     responseBody.setStatus(409);
     responseBody.setDetail(exception.getMessage());
-    return RestResponse.status(RestResponse.Status.CONFLICT, responseBody);
+    return ProblemResponses.of(RestResponse.Status.CONFLICT, responseBody);
   }
 }

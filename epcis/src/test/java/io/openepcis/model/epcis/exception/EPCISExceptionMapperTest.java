@@ -35,6 +35,7 @@ class EPCISExceptionMapperTest {
     private static void consistent(final RestResponse<ProblemResponseBody> response, final int expected) {
         assertEquals(expected, response.getStatus());
         assertEquals(expected, response.getEntity().getStatus());
+        assertEquals("application/problem+json", String.valueOf(response.getMediaType()));
     }
 
     @Test
