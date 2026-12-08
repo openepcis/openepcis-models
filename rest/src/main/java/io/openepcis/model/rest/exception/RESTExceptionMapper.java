@@ -20,7 +20,6 @@ import io.openepcis.model.rest.exception.ProblemResponses;
 import io.openepcis.core.exception.*;
 import io.openepcis.core.exception.SecurityException;
 import io.openepcis.model.rest.ProblemResponseBody;
-import io.smallrye.mutiny.CompositeException;
 import jakarta.ws.rs.WebApplicationException;
 import jakarta.ws.rs.core.HttpHeaders;
 import org.jboss.resteasy.reactive.RestResponse;
@@ -29,14 +28,23 @@ import org.jboss.resteasy.reactive.server.ServerExceptionMapper;
 public class RESTExceptionMapper {
   private static final org.slf4j.Logger log = org.slf4j.LoggerFactory.getLogger(RESTExceptionMapper.class);
 
+  /**
+   * An exception no other mapper knows: a fault of the server, answered as an EPCIS
+   * ImplementationException (500). The client learns nothing of the exception itself, whose
+   * message may name hosts, URIs, indices or classes (RFC 9457, section 5); it gets an
+   * {@code instance} id under which the exception is logged.
+   */
   @ServerExceptionMapper
   public final RestResponse<ProblemResponseBody> mapException(final Exception exception, final HttpHeaders headers) {
-    Throwable ex = exception;
-    if (CompositeException.class.isAssignableFrom(exception.getClass())) {
-      ex = exception.getCause();
-    }
-    log.error(ex.getMessage(), exception);
-    return createResponse(ex, RestResponse.Status.INTERNAL_SERVER_ERROR, headers);
+    final String instance = "urn:uuid:" + java.util.UUID.randomUUID();
+    log.error("{}: {}", instance, exception.getMessage(), exception);
+    final ProblemResponseBody responseBody = new ProblemResponseBody();
+    responseBody.setType(EPCIS_EXCEPTIONS + "ImplementationException");
+    responseBody.setTitle(RestResponse.Status.INTERNAL_SERVER_ERROR.getReasonPhrase());
+    responseBody.setStatus(500);
+    responseBody.setDetail("An internal error occurred. It is logged under " + instance + ".");
+    responseBody.setInstance(instance);
+    return ProblemResponses.of(RestResponse.Status.INTERNAL_SERVER_ERROR, responseBody, headers);
   }
 
   @ServerExceptionMapper
