@@ -16,11 +16,13 @@
 package io.openepcis.model.rest.exception;
 
 import static io.openepcis.model.rest.exception.RESTExceptionMessages.*;
+import io.openepcis.model.rest.exception.ProblemResponses;
 import io.openepcis.core.exception.*;
 import io.openepcis.core.exception.SecurityException;
 import io.openepcis.model.rest.ProblemResponseBody;
 import io.smallrye.mutiny.CompositeException;
 import jakarta.ws.rs.WebApplicationException;
+import jakarta.ws.rs.core.HttpHeaders;
 import org.jboss.resteasy.reactive.RestResponse;
 import org.jboss.resteasy.reactive.server.ServerExceptionMapper;
 
@@ -28,62 +30,62 @@ public class RESTExceptionMapper {
   private static final org.slf4j.Logger log = org.slf4j.LoggerFactory.getLogger(RESTExceptionMapper.class);
 
   @ServerExceptionMapper
-  public final RestResponse<ProblemResponseBody> mapException(final Exception exception) {
+  public final RestResponse<ProblemResponseBody> mapException(final Exception exception, final HttpHeaders headers) {
     Throwable ex = exception;
     if (CompositeException.class.isAssignableFrom(exception.getClass())) {
       ex = exception.getCause();
     }
     log.error(ex.getMessage(), exception);
-    return createResponse(ex, RestResponse.Status.INTERNAL_SERVER_ERROR);
+    return createResponse(ex, RestResponse.Status.INTERNAL_SERVER_ERROR, headers);
   }
 
   @ServerExceptionMapper
-  public final RestResponse<ProblemResponseBody> mapException(final WebApplicationException exception) {
+  public final RestResponse<ProblemResponseBody> mapException(final WebApplicationException exception, final HttpHeaders headers) {
     log.debug(exception.getMessage(), exception);
     final ProblemResponseBody responseBody = ProblemResponseBody.fromException(exception);
-    return RestResponse.status(exception.getResponse().getStatusInfo(), responseBody);
+    return ProblemResponses.of(exception.getResponse().getStatusInfo(), responseBody, headers);
   }
 
-  public static RestResponse<ProblemResponseBody> createResponse(final Throwable exception, RestResponse.Status status) {
+  public static RestResponse<ProblemResponseBody> createResponse(final Throwable exception, RestResponse.Status status, final HttpHeaders headers) {
     final ProblemResponseBody responseBody = ProblemResponseBody.fromException(exception, status);
-    return RestResponse.status(status, responseBody);
+    return ProblemResponses.of(status, responseBody, headers);
   }
 
   @ServerExceptionMapper
-  public final RestResponse<ProblemResponseBody> mapException(final InvalidURIException exception) {
+  public final RestResponse<ProblemResponseBody> mapException(final InvalidURIException exception, final HttpHeaders headers) {
     log.info(exception.getMessage());
     final ProblemResponseBody responseBody = new ProblemResponseBody();
     responseBody.setType(EPCIS_EXCEPTIONS + exception.getClass().getSimpleName());
     responseBody.title(INVALID_URI);
     responseBody.setStatus(400);
     responseBody.setDetail(exception.getMessage());
-    return RestResponse.status(RestResponse.Status.BAD_REQUEST, responseBody);
+    return ProblemResponses.of(RestResponse.Status.BAD_REQUEST, responseBody, headers);
   }
 
   @ServerExceptionMapper
-  public final RestResponse<ProblemResponseBody> mapException(final SecurityException exception) {
+  public final RestResponse<ProblemResponseBody> mapException(final SecurityException exception, final HttpHeaders headers) {
     log.info(exception.getMessage());
     final ProblemResponseBody responseBody = new ProblemResponseBody();
     responseBody.setType(EPCIS_EXCEPTIONS + exception.getClass().getSimpleName());
     responseBody.title(ACCESS_DENIED);
     responseBody.setStatus(401);
     responseBody.setDetail(exception.getMessage());
-    return RestResponse.status(RestResponse.Status.UNAUTHORIZED, responseBody);
+    return ProblemResponses.of(RestResponse.Status.UNAUTHORIZED, responseBody, headers);
   }
 
   @ServerExceptionMapper
-  public final RestResponse<ProblemResponseBody> mapException(final ResourceNotFoundException exception) {
+  public final RestResponse<ProblemResponseBody> mapException(final ResourceNotFoundException exception, final HttpHeaders headers) {
     log.info(exception.getMessage());
     final ProblemResponseBody responseBody = new ProblemResponseBody();
     responseBody.setType(EPCIS_EXCEPTIONS + exception.getClass().getSimpleName());
     responseBody.title(RESOURCE_DOES_NOT_EXIST);
     responseBody.setStatus(404);
     responseBody.setDetail(exception.getMessage());
-    return RestResponse.status(RestResponse.Status.NOT_FOUND, responseBody);
+    return ProblemResponses.of(RestResponse.Status.NOT_FOUND, responseBody, headers);
   }
 
   @ServerExceptionMapper
-  public final RestResponse<ProblemResponseBody> mapException(final ImplementationException exception) {
+  public final RestResponse<ProblemResponseBody> mapException(final ImplementationException exception, final HttpHeaders headers) {
     log.info(exception.getMessage());
     log.error(exception.getMessage());
     final ProblemResponseBody responseBody = new ProblemResponseBody();
@@ -91,50 +93,50 @@ public class RESTExceptionMapper {
     responseBody.title(SERVER_SIDE_ERROR_OCCURRED);
     responseBody.setStatus(500);
     responseBody.setDetail(exception.getMessage());
-    return RestResponse.status(RestResponse.Status.INTERNAL_SERVER_ERROR, responseBody);
+    return ProblemResponses.of(RestResponse.Status.INTERNAL_SERVER_ERROR, responseBody, headers);
   }
 
   @ServerExceptionMapper
-  public final RestResponse<ProblemResponseBody> mapException(final MarshallingException exception) {
+  public final RestResponse<ProblemResponseBody> mapException(final MarshallingException exception, final HttpHeaders headers) {
     log.info(exception.getMessage());
     final ProblemResponseBody responseBody = new ProblemResponseBody();
     responseBody.setType(EPCIS_EXCEPTIONS + exception.getClass().getSimpleName());
     responseBody.title(ERROR_IN_DATA_FORMAT);
     responseBody.setStatus(406);
     responseBody.setDetail(exception.getMessage());
-    return RestResponse.status(RestResponse.Status.NOT_ACCEPTABLE, responseBody);
+    return ProblemResponses.of(RestResponse.Status.NOT_ACCEPTABLE, responseBody, headers);
   }
 
   @ServerExceptionMapper
-  public final RestResponse<ProblemResponseBody> mapException(final SchemaValidationException exception) {
+  public final RestResponse<ProblemResponseBody> mapException(final SchemaValidationException exception, final HttpHeaders headers) {
     log.info(exception.getMessage());
     final ProblemResponseBody responseBody = new ProblemResponseBody();
     responseBody.setType(EPCIS_EXCEPTIONS + exception.getClass().getSimpleName());
     responseBody.title(VALIDATION_FAILED);
     responseBody.setStatus(400);
     responseBody.setDetail(exception.getMessage());
-    return RestResponse.status(RestResponse.Status.BAD_REQUEST, responseBody);
+    return ProblemResponses.of(RestResponse.Status.BAD_REQUEST, responseBody, headers);
   }
 
   @ServerExceptionMapper
-  public final RestResponse<ProblemResponseBody> mapException(final java.lang.SecurityException exception) {
+  public final RestResponse<ProblemResponseBody> mapException(final java.lang.SecurityException exception, final HttpHeaders headers) {
     log.error(exception.getMessage(), exception);
     final ProblemResponseBody responseBody = new ProblemResponseBody();
     responseBody.setType(exception.getClass().getSimpleName());
     responseBody.title(ACCESS_DENIED);
     responseBody.setStatus(401);
     responseBody.setDetail(exception.getMessage());
-    return RestResponse.status(RestResponse.Status.UNAUTHORIZED, responseBody);
+    return ProblemResponses.of(RestResponse.Status.UNAUTHORIZED, responseBody, headers);
   }
 
   @ServerExceptionMapper
-  public final RestResponse<ProblemResponseBody> mapException(final ResourceAlreadyExistsException exception) {
+  public final RestResponse<ProblemResponseBody> mapException(final ResourceAlreadyExistsException exception, final HttpHeaders headers) {
     log.error(exception.getMessage(), exception);
     final ProblemResponseBody responseBody = new ProblemResponseBody();
     responseBody.setType(exception.getClass().getSimpleName());
     responseBody.title(RESOURCE_ALREADY_EXISTS);
     responseBody.setStatus(409);
     responseBody.setDetail(exception.getMessage());
-    return RestResponse.status(RestResponse.Status.CONFLICT, responseBody);
+    return ProblemResponses.of(RestResponse.Status.CONFLICT, responseBody, headers);
   }
 }

@@ -16,7 +16,9 @@
 package io.openepcis.model.epcis.exception;
 
 import static io.openepcis.model.epcis.exception.ExceptionMessages.*;
+import io.openepcis.model.rest.exception.ProblemResponses;
 import io.openepcis.model.rest.ProblemResponseBody;
+import jakarta.ws.rs.core.HttpHeaders;
 import org.jboss.resteasy.reactive.RestResponse;
 import org.jboss.resteasy.reactive.server.ServerExceptionMapper;
 
@@ -29,40 +31,40 @@ public class EPCISExceptionMapper {
   // ResourceAlreadyExistsException, and a client that means to replace a query needs to tell
   // 409 apart from the 400 it gets for a genuinely invalid one.
   @ServerExceptionMapper
-  public final RestResponse<ProblemResponseBody> mapException(final DuplicateNameException exception) {
+  public final RestResponse<ProblemResponseBody> mapException(final DuplicateNameException exception, final HttpHeaders headers) {
     log.info(exception.getMessage());
     final ProblemResponseBody responseBody = new ProblemResponseBody();
     responseBody.setType(EPCIS_EXCEPTIONS + "ResourceAlreadyExistsException");
     responseBody.title(RESOURCE_ALREADY_EXISTS);
     responseBody.setStatus(409);
     responseBody.setDetail(exception.getMessage());
-    return RestResponse.status(RestResponse.Status.CONFLICT, responseBody);
+    return ProblemResponses.of(RestResponse.Status.CONFLICT, responseBody, headers);
   }
 
   @ServerExceptionMapper
-  public final RestResponse<ProblemResponseBody> mapException(final QueryValidationException exception) {
+  public final RestResponse<ProblemResponseBody> mapException(final QueryValidationException exception, final HttpHeaders headers) {
     log.info(exception.getMessage());
     final ProblemResponseBody responseBody = new ProblemResponseBody();
     responseBody.setType(EPCIS_EXCEPTIONS + exception.getClass().getSimpleName());
     responseBody.title(VALIDATION_FAILED);
     responseBody.setStatus(400);
     responseBody.setDetail(exception.getMessage());
-    return RestResponse.status(RestResponse.Status.BAD_REQUEST, responseBody);
+    return ProblemResponses.of(RestResponse.Status.BAD_REQUEST, responseBody, headers);
   }
 
   @ServerExceptionMapper
-  public final RestResponse<ProblemResponseBody> mapException(final QueryParameterException exception) {
+  public final RestResponse<ProblemResponseBody> mapException(final QueryParameterException exception, final HttpHeaders headers) {
     log.info(exception.getMessage());
     final ProblemResponseBody responseBody = new ProblemResponseBody();
     responseBody.setType(EPCIS_EXCEPTIONS + exception.getClass().getSimpleName());
     responseBody.title(QUERY_PARAMS_NOT_AS_EXPECTED);
     responseBody.setStatus(400);
     responseBody.setDetail(exception.getMessage());
-    return RestResponse.status(RestResponse.Status.BAD_REQUEST, responseBody);
+    return ProblemResponses.of(RestResponse.Status.BAD_REQUEST, responseBody, headers);
   }
 
   @ServerExceptionMapper
-  public final RestResponse<ProblemResponseBody> mapException(final UnsupportedMediaTypeException exception) {
+  public final RestResponse<ProblemResponseBody> mapException(final UnsupportedMediaTypeException exception, final HttpHeaders headers) {
     log.info(exception.getMessage());
     final ProblemResponseBody responseBody = new ProblemResponseBody();
     responseBody.setType(EPCIS_EXCEPTIONS + exception.getClass().getSimpleName());
@@ -70,11 +72,11 @@ public class EPCISExceptionMapper {
     responseBody.setStatus(415);
     responseBody.setDetail(exception.getMessage());
     // Was BAD_REQUEST, which contradicted the 415 in the body of the very same response.
-    return RestResponse.status(RestResponse.Status.UNSUPPORTED_MEDIA_TYPE, responseBody);
+    return ProblemResponses.of(RestResponse.Status.UNSUPPORTED_MEDIA_TYPE, responseBody, headers);
   }
 
   @ServerExceptionMapper
-  public final RestResponse<ProblemResponseBody> mapException(final SubscribeNotPermittedException exception) {
+  public final RestResponse<ProblemResponseBody> mapException(final SubscribeNotPermittedException exception, final HttpHeaders headers) {
     log.info(exception.getMessage());
     final ProblemResponseBody responseBody = new ProblemResponseBody();
     responseBody.setType(EPCIS_EXCEPTIONS + exception.getClass().getSimpleName());
@@ -82,138 +84,138 @@ public class EPCISExceptionMapper {
     // The response is 403; the body said 400.
     responseBody.setStatus(403);
     responseBody.setDetail(exception.getMessage());
-    return RestResponse.status(RestResponse.Status.FORBIDDEN, responseBody);
+    return ProblemResponses.of(RestResponse.Status.FORBIDDEN, responseBody, headers);
   }
 
   @ServerExceptionMapper
-  public final RestResponse<ProblemResponseBody> mapException(final SubscriptionControlsException exception) {
+  public final RestResponse<ProblemResponseBody> mapException(final SubscriptionControlsException exception, final HttpHeaders headers) {
     log.info(exception.getMessage());
     final ProblemResponseBody responseBody = new ProblemResponseBody();
     responseBody.setType(EPCIS_EXCEPTIONS + exception.getClass().getSimpleName());
     responseBody.title(INVALID_SUBSCRIPTION_CONTROL);
     responseBody.setStatus(400);
     responseBody.setDetail(exception.getMessage());
-    return RestResponse.status(RestResponse.Status.BAD_REQUEST, responseBody);
+    return ProblemResponses.of(RestResponse.Status.BAD_REQUEST, responseBody, headers);
   }
 
   @ServerExceptionMapper
-  public final RestResponse<ProblemResponseBody> mapException(final CaptureValidationException exception) {
+  public final RestResponse<ProblemResponseBody> mapException(final CaptureValidationException exception, final HttpHeaders headers) {
     log.info(exception.getMessage());
     final ProblemResponseBody responseBody = new ProblemResponseBody();
     responseBody.setType(EPCIS_EXCEPTIONS + exception.getClass().getSimpleName());
     responseBody.title(VALIDATION_FAILED);
     responseBody.setStatus(400);
     responseBody.setDetail(exception.getMessage());
-    return RestResponse.status(RestResponse.Status.BAD_REQUEST, responseBody);
+    return ProblemResponses.of(RestResponse.Status.BAD_REQUEST, responseBody, headers);
   }
 
   @ServerExceptionMapper
-  public final RestResponse<ProblemResponseBody> mapException(final NoSubscriptionFoundException exception) {
+  public final RestResponse<ProblemResponseBody> mapException(final NoSubscriptionFoundException exception, final HttpHeaders headers) {
     log.info(exception.getMessage());
     final ProblemResponseBody responseBody = new ProblemResponseBody();
     responseBody.setType(EPCIS_EXCEPTIONS + exception.getClass().getSimpleName());
     responseBody.title(NO_SUBSCRIPTION_FOUND);
     responseBody.setStatus(404);
     responseBody.setDetail(exception.getMessage());
-    return RestResponse.status(RestResponse.Status.NOT_FOUND, responseBody);
+    return ProblemResponses.of(RestResponse.Status.NOT_FOUND, responseBody, headers);
   }
 
   @ServerExceptionMapper
-  public final RestResponse<ProblemResponseBody> mapException(final NoSuchEventTypeException exception) {
+  public final RestResponse<ProblemResponseBody> mapException(final NoSuchEventTypeException exception, final HttpHeaders headers) {
     log.info(exception.getMessage());
     final ProblemResponseBody responseBody = new ProblemResponseBody();
     responseBody.setType(EPCIS_EXCEPTIONS + exception.getClass().getSimpleName());
     responseBody.title(INVALID_EVENT_TYPE);
     responseBody.setStatus(404);
     responseBody.setDetail(exception.getMessage());
-    return RestResponse.status(RestResponse.Status.NOT_FOUND, responseBody);
+    return ProblemResponses.of(RestResponse.Status.NOT_FOUND, responseBody, headers);
   }
 
   @ServerExceptionMapper
-  public final RestResponse<ProblemResponseBody> mapException(final EPCISException exception) {
+  public final RestResponse<ProblemResponseBody> mapException(final EPCISException exception, final HttpHeaders headers) {
     log.info(exception.getMessage());
     final ProblemResponseBody responseBody = new ProblemResponseBody();
     responseBody.setType(EPCIS_EXCEPTIONS + exception.getClass().getSimpleName());
     responseBody.title("REST Exception");
     responseBody.setStatus(exception.getStatus());
     responseBody.setDetail(exception.getMessage());
-    return RestResponse.status(RestResponse.Status.fromStatusCode(exception.getStatus()), responseBody);
+    return ProblemResponses.of(RestResponse.Status.fromStatusCode(exception.getStatus()), responseBody, headers);
   }
 
   @ServerExceptionMapper
-  public final RestResponse<ProblemResponseBody> mapException(final QueryTooLargeException exception) {
+  public final RestResponse<ProblemResponseBody> mapException(final QueryTooLargeException exception, final HttpHeaders headers) {
     log.info(exception.getMessage());
     final ProblemResponseBody responseBody = new ProblemResponseBody();
     responseBody.setType(EPCIS_EXCEPTIONS + exception.getClass().getSimpleName());
     responseBody.title(SEARCH_RESULT_SIZE_TOO_LARGE_NARROW_DOWN_THE_SEARCH_CRITERIA);
     responseBody.setStatus(exception.getStatus());
     responseBody.setDetail(exception.getMessage());
-    return RestResponse.status(RestResponse.Status.fromStatusCode(exception.getStatus()), responseBody);
+    return ProblemResponses.of(RestResponse.Status.fromStatusCode(exception.getStatus()), responseBody, headers);
   }
 
   @ServerExceptionMapper
-  public final RestResponse<ProblemResponseBody> mapException(final NoSuchNameException exception) {
+  public final RestResponse<ProblemResponseBody> mapException(final NoSuchNameException exception, final HttpHeaders headers) {
     log.info(exception.getMessage());
     final ProblemResponseBody responseBody = new ProblemResponseBody();
     responseBody.setType(EPCIS_EXCEPTIONS + exception.getClass().getSimpleName());
     responseBody.title(RESOURCE_NOT_FOUND);
     responseBody.setStatus(404);
     responseBody.setDetail(exception.getMessage());
-    return RestResponse.status(RestResponse.Status.NOT_FOUND, responseBody);
+    return ProblemResponses.of(RestResponse.Status.NOT_FOUND, responseBody, headers);
   }
 
   @ServerExceptionMapper
-  public final RestResponse<ProblemResponseBody> mapException(final NoEventFoundException exception) {
+  public final RestResponse<ProblemResponseBody> mapException(final NoEventFoundException exception, final HttpHeaders headers) {
     log.info(exception.getMessage());
     final ProblemResponseBody responseBody = new ProblemResponseBody();
     responseBody.setType(EPCIS_EXCEPTIONS + exception.getClass().getSimpleName());
     responseBody.title(RESOURCE_NOT_FOUND);
     responseBody.setStatus(404);
     responseBody.setDetail(exception.getMessage());
-    return RestResponse.status(RestResponse.Status.NOT_FOUND, responseBody);
+    return ProblemResponses.of(RestResponse.Status.NOT_FOUND, responseBody, headers);
   }
 
   @ServerExceptionMapper
-  public final RestResponse<ProblemResponseBody> mapException(final NotAcceptedException exception) {
+  public final RestResponse<ProblemResponseBody> mapException(final NotAcceptedException exception, final HttpHeaders headers) {
     log.info(exception.getMessage());
     final ProblemResponseBody responseBody = new ProblemResponseBody();
     responseBody.setType(EPCIS_EXCEPTIONS + exception.getClass().getSimpleName());
     responseBody.title(SERVER_CANT_RETURN_RESPONSE_AS_EXPECTED);
     responseBody.setStatus(406);
     responseBody.setDetail(exception.getMessage());
-    return RestResponse.status(RestResponse.Status.NOT_ACCEPTABLE, responseBody);
+    return ProblemResponses.of(RestResponse.Status.NOT_ACCEPTABLE, responseBody, headers);
   }
 
   @ServerExceptionMapper
-  public final RestResponse<ProblemResponseBody> mapException(final CaptureLimitExceededException exception) {
+  public final RestResponse<ProblemResponseBody> mapException(final CaptureLimitExceededException exception, final HttpHeaders headers) {
     log.info(exception.getMessage());
     final ProblemResponseBody responseBody = new ProblemResponseBody();
     responseBody.setType(EPCIS_EXCEPTIONS + exception.getClass().getSimpleName());
     responseBody.title(CAPTURE_PAYLOAD_TOO_LARGE);
     responseBody.setStatus(413);
     responseBody.setDetail(exception.getMessage());
-    return RestResponse.status(RestResponse.Status.PAYLOAD_TOO_LARGE, responseBody);
+    return ProblemResponses.of(RestResponse.Status.PAYLOAD_TOO_LARGE, responseBody, headers);
   }
 
   @ServerExceptionMapper
-  public final RestResponse<ProblemResponseBody> mapException(final UnsupportedQueryParameterException exception) {
+  public final RestResponse<ProblemResponseBody> mapException(final UnsupportedQueryParameterException exception, final HttpHeaders headers) {
     log.info(exception.getMessage());
     final ProblemResponseBody responseBody = new ProblemResponseBody();
     responseBody.setType(EPCIS_EXCEPTIONS + exception.getClass().getSimpleName());
     responseBody.title(exception.getMessage());
     responseBody.setStatus(501);
     responseBody.setDetail(exception.getMessage());
-    return RestResponse.status(RestResponse.Status.NOT_IMPLEMENTED, responseBody);
+    return ProblemResponses.of(RestResponse.Status.NOT_IMPLEMENTED, responseBody, headers);
   }
 
   @ServerExceptionMapper
-  public final RestResponse<ProblemResponseBody> mapException(final PersistenceException exception) {
+  public final RestResponse<ProblemResponseBody> mapException(final PersistenceException exception, final HttpHeaders headers) {
     log.info(exception.getMessage());
     final ProblemResponseBody responseBody = new ProblemResponseBody();
     responseBody.setType(RestResponse.Status.INTERNAL_SERVER_ERROR.toString());
     responseBody.title(exception.getClass().getSimpleName());
     responseBody.setStatus(RestResponse.Status.INTERNAL_SERVER_ERROR.getStatusCode());
     responseBody.setDetail(exception.getMessage());
-    return RestResponse.status(RestResponse.Status.INTERNAL_SERVER_ERROR, responseBody);
+    return ProblemResponses.of(RestResponse.Status.INTERNAL_SERVER_ERROR, responseBody, headers);
   }
 }

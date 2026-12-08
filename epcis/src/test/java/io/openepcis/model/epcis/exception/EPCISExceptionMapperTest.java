@@ -35,6 +35,7 @@ class EPCISExceptionMapperTest {
     private static void consistent(final RestResponse<ProblemResponseBody> response, final int expected) {
         assertEquals(expected, response.getStatus());
         assertEquals(expected, response.getEntity().getStatus());
+        assertEquals("application/problem+json", String.valueOf(response.getMediaType()));
     }
 
     @Test
@@ -45,7 +46,7 @@ class EPCISExceptionMapperTest {
         // not tell a taken name from a query it had built wrongly. The standard reserves 409 for
         // exactly this and names the type ResourceAlreadyExistsException.
         final RestResponse<ProblemResponseBody> response =
-                MAPPER.mapException(new DuplicateNameException(ExceptionMessages.QUERY_NAME_ALREADY_EXIST));
+                MAPPER.mapException(new DuplicateNameException(ExceptionMessages.QUERY_NAME_ALREADY_EXIST), null);
 
         consistent(response, 409);
         assertEquals("epcisException:ResourceAlreadyExistsException", response.getEntity().getType());
@@ -55,7 +56,7 @@ class EPCISExceptionMapperTest {
     @DisplayName("a validation failure stays a 400 and keeps its own type")
     void validationStaysBadRequest() {
         final RestResponse<ProblemResponseBody> response =
-                MAPPER.mapException(new QueryValidationException("missing query name"));
+                MAPPER.mapException(new QueryValidationException("missing query name"), null);
 
         consistent(response, 400);
         assertEquals("epcisException:QueryValidationException", response.getEntity().getType());
@@ -65,7 +66,7 @@ class EPCISExceptionMapperTest {
     @DisplayName("an unsupported media type answers 415, which is what its body already claimed")
     void unsupportedMediaTypeAnswers415() {
         final RestResponse<ProblemResponseBody> response =
-                MAPPER.mapException(new UnsupportedMediaTypeException("text/plain"));
+                MAPPER.mapException(new UnsupportedMediaTypeException("text/plain"), null);
 
         consistent(response, 415);
     }
@@ -74,7 +75,7 @@ class EPCISExceptionMapperTest {
     @DisplayName("a denied subscription answers 403, which is what its response already was")
     void subscriptionDeniedAnswers403() {
         final RestResponse<ProblemResponseBody> response =
-                MAPPER.mapException(new SubscribeNotPermittedException("not permitted"));
+                MAPPER.mapException(new SubscribeNotPermittedException("not permitted"), null);
 
         consistent(response, 403);
     }
@@ -85,7 +86,7 @@ class EPCISExceptionMapperTest {
         // EPCIS 2.0 writes epcisException: throughout; ours wrote epcisExceptions: everywhere,
         // in the one field a client is meant to branch on.
         assertTrue(
-                MAPPER.mapException(new NoSuchNameException("gone")).getEntity().getType()
+                MAPPER.mapException(new NoSuchNameException("gone"), null).getEntity().getType()
                         .startsWith("epcisException:"));
         assertEquals("epcisException:", ExceptionMessages.EPCIS_EXCEPTIONS);
     }
