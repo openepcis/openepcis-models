@@ -72,7 +72,7 @@ public class SensorElementList implements Serializable {
   public void beforeMarshal(Marshaller m) throws ParserConfigurationException {
     // Add all elements from UserExtensions to AnyElements before Marshaling & creating XML
     if (userExtensions != null) {
-      final ConversionNamespaceContext nsContext = m.getAdapter(CustomExtensionAdapter.class).getNsContext();
+      final ConversionNamespaceContext nsContext = CustomExtensionAdapter.nsContextOf(m);
       final ExtensionsModifier extensionsModifier = new ExtensionsModifier(nsContext);
       anyElements = extensionsModifier.createXmlElement(userExtensions);
       userExtensions = new HashMap<>();

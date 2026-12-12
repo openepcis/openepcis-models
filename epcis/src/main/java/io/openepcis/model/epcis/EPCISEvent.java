@@ -15,6 +15,7 @@
  */
 package io.openepcis.model.epcis;
 
+import io.openepcis.model.epcis.util.CbvTerms;
 import static com.fasterxml.jackson.annotation.JsonFormat.Feature.ADJUST_DATES_TO_CONTEXT_TIME_ZONE;
 import static com.fasterxml.jackson.annotation.JsonFormat.Feature.WRITE_DATE_TIMESTAMPS_AS_NANOSECONDS;
 import static io.openepcis.constants.EPCIS.EPCIS_DEFAULT_NAMESPACES;
@@ -212,24 +213,44 @@ public class EPCISEvent implements Serializable, OpenEPCISSupport {
       userExtensions.putAll(baseExtension);
       baseExtension = new HashMap<>();
     }
+    // The event-level <extension> of an EPCIS 2.0 XML document holds user extensions (prefixed
+    // elements); in JSON-LD they sit on the event itself. Kept in "extension", they were written as
+    // a member the 2.0.1 JSON schema refuses, and the capture of a valid XML document failed. An
+    // unprefixed element, or a name the event already has, stays where it is.
+    if (extension != null && !extension.isEmpty()) {
+      if (userExtensions == null) {
+        userExtensions = new HashMap<>();
+      }
+      final Iterator<Map.Entry<String, Object>> entries = extension.entrySet().iterator();
+      while (entries.hasNext()) {
+        final Map.Entry<String, Object> entry = entries.next();
+        if (entry.getKey() != null && entry.getKey().contains(":") && !userExtensions.containsKey(entry.getKey())) {
+          userExtensions.put(entry.getKey(), entry.getValue());
+          entries.remove();
+        }
+      }
+    }
+    if (extension != null && extension.isEmpty()) {
+      extension = null;
+    }
     // Call the method to convert the values to BareStrings during XML->JSON conversion
     // Check if Error reason is present if so convert to BareString
     if (errorDeclaration != null && errorDeclaration.getReason() != null && !errorDeclaration.getReason().equals("")) {
-      errorDeclaration.setReason(ConverterUtil.toBareStringVocabulary(errorDeclaration.getReason()));
+      errorDeclaration.setReason(CbvTerms.bare(errorDeclaration.getReason()));
     }
     // Check if bizStep has value if so convert to BareString
     if (bizStep != null && !bizStep.equals("")) {
-      bizStep = ConverterUtil.toBareStringVocabulary(bizStep);
+      bizStep = CbvTerms.bare(bizStep);
     }
     // Check if Disposition has value if so convert to BareString
     if (disposition != null && !disposition.equals("")) {
-      disposition = ConverterUtil.toBareStringVocabulary(disposition);
+      disposition = CbvTerms.bare(disposition);
     }
     // Check if Source has value if so convert it to BareString value
     if (sourceList != null && !sourceList.isEmpty()) {
       sourceList.forEach(source -> {
         if (source.getType() != null && !source.getType().equals("")) {
-          source.setType(ConverterUtil.toBareStringVocabulary(source.getType()));
+          source.setType(CbvTerms.bare(source.getType()));
         }
       });
     }
@@ -237,7 +258,7 @@ public class EPCISEvent implements Serializable, OpenEPCISSupport {
     if (destinationList != null && !destinationList.isEmpty()) {
       destinationList.forEach(destination -> {
         if (destination.getType() != null && !destination.getType().equals("")) {
-          destination.setType(ConverterUtil.toBareStringVocabulary(destination.getType()));
+          destination.setType(CbvTerms.bare(destination.getType()));
         }
       });
     }

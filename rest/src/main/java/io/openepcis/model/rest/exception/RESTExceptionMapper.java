@@ -139,9 +139,9 @@ public class RESTExceptionMapper {
 
   @ServerExceptionMapper
   public final RestResponse<ProblemResponseBody> mapException(final ResourceAlreadyExistsException exception, final HttpHeaders headers) {
-    log.error(exception.getMessage(), exception);
+    log.info(exception.getMessage());
     final ProblemResponseBody responseBody = new ProblemResponseBody();
-    responseBody.setType(exception.getClass().getSimpleName());
+    responseBody.setType(EpcisProblemTypes.RESOURCE_ALREADY_EXISTS_EXCEPTION);
     responseBody.title(RESOURCE_ALREADY_EXISTS);
     responseBody.setStatus(409);
     responseBody.setDetail(exception.getMessage());

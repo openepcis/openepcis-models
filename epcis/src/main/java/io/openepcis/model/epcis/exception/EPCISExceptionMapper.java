@@ -17,6 +17,7 @@ package io.openepcis.model.epcis.exception;
 
 import static io.openepcis.model.epcis.exception.ExceptionMessages.*;
 import io.openepcis.model.rest.exception.ProblemResponses;
+import io.openepcis.model.rest.exception.EpcisProblemTypes;
 import io.openepcis.model.rest.ProblemResponseBody;
 import jakarta.ws.rs.core.HttpHeaders;
 import org.jboss.resteasy.reactive.RestResponse;
@@ -34,7 +35,7 @@ public class EPCISExceptionMapper {
   public final RestResponse<ProblemResponseBody> mapException(final DuplicateNameException exception, final HttpHeaders headers) {
     log.info(exception.getMessage());
     final ProblemResponseBody responseBody = new ProblemResponseBody();
-    responseBody.setType(EPCIS_EXCEPTIONS + "ResourceAlreadyExistsException");
+    responseBody.setType(EPCIS_EXCEPTIONS + EpcisProblemTypes.RESOURCE_ALREADY_EXISTS_EXCEPTION);
     responseBody.title(RESOURCE_ALREADY_EXISTS);
     responseBody.setStatus(409);
     responseBody.setDetail(exception.getMessage());

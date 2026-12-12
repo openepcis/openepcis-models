@@ -15,6 +15,8 @@
  */
 package io.openepcis.model.epcis;
 
+import java.util.regex.Pattern;
+import io.openepcis.model.gs1webvocab.MeasurementType;
 import com.fasterxml.jackson.annotation.*;
 import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 import io.openepcis.constants.EPCIS;
@@ -138,7 +140,11 @@ public class SensorReport implements Serializable, NamespaceContextAware {
     // User-Extensions MAP
     if (anyAttributes != null) {
       userExtensions = new HashMap<>();
-      anyAttributes.forEach((key, value1) -> this.userExtensions.put(CommonExtensionModifier.getNamespacePrefix(key, namespaceContext), value1));
+      // the prefixes the document declares (example:cv); without them the prefix was guessed from
+      // the URI's last segment and http://ns.example.com/epcis became epcis:
+      final ConversionNamespaceContext context = namespaceContext != null ? namespaceContext
+          : ConversionNamespaceContext.fromUnmarshaller(m).orElse(null);
+      anyAttributes.forEach((key, value1) -> this.userExtensions.put(CommonExtensionModifier.getNamespacePrefix(key, context), value1));
       anyAttributes = new HashMap<>();
     }
     // XML->JSON: a GS1 measurement type (gs1:Temperature, gs1:MT-Temperature, gs1:AT-...) becomes
@@ -146,6 +152,10 @@ public class SensorReport implements Serializable, NamespaceContextAware {
     // or an absolute URI - is an extension type and is kept as it is.
     if (type != null) {
       type = URI.create(toJsonSensorType(type.toString()));
+    }
+    // the 2.0.1 JSON schema refuses the former gs1.org/voc domain for the exception as well
+    if (exception != null && FORMER_GS1_VOC.matcher(exception).find()) {
+      exception = EPCIS.GS1_PREFIX + FORMER_GS1_VOC.matcher(exception).replaceFirst("");
     }
   }
 
@@ -162,31 +172,47 @@ public class SensorReport implements Serializable, NamespaceContextAware {
     }
   }
 
-  private static final String GS1_PREFIX = "gs1:";
-  private static final String GS1_VOC = "https://ref.gs1.org/voc/";
+  /**
+   * The GS1 Web Vocabulary under its former domain, which EPCIS 2.0 XML documents still use and the
+   * EPCIS 2.0.1 JSON schema refuses (pattern vocab-nonGS1WebVoc-uri). The terms are the same.
+   */
+  private static final Pattern FORMER_GS1_VOC = Pattern.compile("^https?://(www\\.)?gs1\\.org/voc/");
 
   /** XML form of a sensor type: bare GS1 terms get gs1:, anything with a scheme or prefix is kept. */
   static String toXmlSensorType(final String type) {
-    return type.contains(":") ? type : GS1_PREFIX + type;
+    return type.contains(":") ? type : EPCIS.GS1_PREFIX + type;
   }
 
   /**
-   * JSON form of a sensor type: gs1:X, gs1:MT-X, gs1:AT-X and https://ref.gs1.org/voc/X become X,
-   * anything else is kept.
+   * JSON form of a sensor type. A GS1 term (gs1:X, gs1:MT-X, gs1:AT-X, https://ref.gs1.org/voc/X, or
+   * X under the former gs1.org/voc domain) becomes the bare term X when X is one of the measurement
+   * types the EPCIS JSON-LD context defines, and gs1:X otherwise: a bare EffectiveDoseRate is no
+   * term of the context, would read as a relative IRI, and the JSON schema refuses it. Anything
+   * else is kept.
    */
   static String toJsonSensorType(final String type) {
-    final String local;
-    if (type.startsWith(GS1_PREFIX)) {
-      local = type.substring(GS1_PREFIX.length());
-    } else if (type.startsWith(GS1_VOC) && type.indexOf(':', GS1_VOC.length()) < 0) {
-      local = type.substring(GS1_VOC.length());
+    final String normalized = FORMER_GS1_VOC.matcher(type).replaceFirst(EPCIS.GS1_VOC_DOMAIN);
+    String local;
+    if (normalized.startsWith(EPCIS.GS1_PREFIX)) {
+      local = normalized.substring(EPCIS.GS1_PREFIX.length());
+    } else if (normalized.startsWith(EPCIS.GS1_VOC_DOMAIN) && normalized.indexOf(':', EPCIS.GS1_VOC_DOMAIN.length()) < 0) {
+      local = normalized.substring(EPCIS.GS1_VOC_DOMAIN.length());
     } else {
       return type;
     }
     if (local.startsWith("MT-") || local.startsWith("AT-")) {
-      return local.substring(3);
+      local = local.substring(3);
     }
-    return local;
+    return isStandardMeasurementType(local) ? local : EPCIS.GS1_PREFIX + local;
+  }
+
+  private static boolean isStandardMeasurementType(final String term) {
+    try {
+      MeasurementType.fromValue(term);
+      return true;
+    } catch (IllegalArgumentException e) {
+      return false;
+    }
   }
 
   private static Map<String, Object> $default$userExtensions() {

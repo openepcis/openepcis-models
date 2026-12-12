@@ -15,13 +15,14 @@
  */
 package io.openepcis.model.epcis.exception;
 
+/** The result would exceed the limit the client or the server set: 413 (EPCIS 2.0, Table 12-9). */
 public class QueryTooLargeException extends EPCISException {
 
   public QueryTooLargeException(String msg) {
-    super(msg, 400);
+    super(msg, 413);
   }
 
   public QueryTooLargeException(String msg, Throwable cause) {
-    super(msg, 400, cause);
+    super(msg, 413, cause);
   }
 }

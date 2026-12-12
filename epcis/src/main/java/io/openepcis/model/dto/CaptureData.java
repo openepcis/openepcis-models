@@ -15,6 +15,7 @@
  */
 package io.openepcis.model.dto;
 
+import io.openepcis.model.epcis.constants.CommonConstants;
 import static com.fasterxml.jackson.annotation.JsonFormat.Feature.ADJUST_DATES_TO_CONTEXT_TIME_ZONE;
 import static com.fasterxml.jackson.annotation.JsonFormat.Feature.WRITE_DATE_TIMESTAMPS_AS_NANOSECONDS;
 import com.fasterxml.jackson.annotation.JsonFormat;
@@ -59,12 +60,12 @@ public class CaptureData extends Tracer {
 
   @Transient
   public boolean isProceed() {
-    return "PROCEED".equalsIgnoreCase(getCaptureErrorBehaviour());
+    return CommonConstants.PROCEED.equalsIgnoreCase(getCaptureErrorBehaviour());
   }
 
   @Transient
   public boolean isRollback() {
-    return "ROLLBACK".equalsIgnoreCase(getCaptureErrorBehaviour());
+    return CommonConstants.ROLLBACK.equalsIgnoreCase(getCaptureErrorBehaviour());
   }
 
   public String getCaptureID() {

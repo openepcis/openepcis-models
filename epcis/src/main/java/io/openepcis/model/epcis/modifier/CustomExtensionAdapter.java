@@ -69,6 +69,16 @@ public class CustomExtensionAdapter extends XmlAdapter<MapWrapper, Map<String, O
     return nsContext;
   }
 
+  /**
+   * The namespace context of the adapter set on this marshaller, or null when none is set: a
+   * marshaller of the REST layer sets none, and a sensor element or read point with user
+   * extensions then failed with a NullPointerException (500) instead of being written.
+   */
+  public static ConversionNamespaceContext nsContextOf(final jakarta.xml.bind.Marshaller marshaller) {
+    final CustomExtensionAdapter adapter = marshaller == null ? null : marshaller.getAdapter(CustomExtensionAdapter.class);
+    return adapter == null ? null : adapter.getNsContext();
+  }
+
   @Override
   public MapWrapper marshal(final Map<String, Object> extensions) {
     if (extensions == null) {

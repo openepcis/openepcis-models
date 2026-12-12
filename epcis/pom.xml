@@ -71,6 +71,12 @@
             <scope>compile</scope>
         </dependency>
         <dependency>
+            <!-- the measurement types of the EPCIS JSON-LD context (SensorReport) -->
+            <groupId>io.openepcis</groupId>
+            <artifactId>openepcis-model-gs1-web-vocab</artifactId>
+            <scope>compile</scope>
+        </dependency>
+        <dependency>
             <groupId>io.openepcis</groupId>
             <artifactId>openepcis-digital-link-converter-core</artifactId>
             <scope>compile</scope>

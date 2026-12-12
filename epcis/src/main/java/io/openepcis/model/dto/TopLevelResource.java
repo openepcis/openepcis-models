@@ -15,6 +15,7 @@
  */
 package io.openepcis.model.dto;
 
+import io.openepcis.model.epcis.constants.CommonConstants;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import java.util.ArrayList;
@@ -40,7 +41,7 @@ public class TopLevelResource {
 
   @Deprecated(forRemoval = true, since = "0.9.4")
   public TopLevelResource(List<String> member, List<Object> context) {
-    this("collection", member, context);
+    this(CommonConstants.COLLECTION, member, context);
   }
 
   public List<Object> getContextInfo() {
