@@ -65,6 +65,15 @@ public class CommonConstants {
   public static final String GS1_EPC_FORMAT = "GS1-EPC-Format";
 
   public static final String GS1_CBV_XML_FORMAT = "GS1-CBV-XML-Format";
+  // GS1-Capture-Error-Behaviour "all", next to PROCEED and ROLLBACK: only for a server announcing
+  // that it supports both
+  public static final String CAPTURE_ERROR_BEHAVIOUR_ALL = "all";
+  // the type of every collection the EPCIS REST binding returns (schemas *Collection: enum ["Collection"])
+  public static final String COLLECTION = "Collection";
+  // EPC pure identity URNs and the patterns that match them (GS1 Tag Data Standard)
+  public static final String EPC_ID_URN_PREFIX = "urn:epc:id:";
+  public static final String EPC_IDPAT_URN_PREFIX = "urn:epc:idpat:";
+  public static final String EPC_CLASS_URN_PREFIX = "urn:epc:class:";
   public static final String GS1_SIGNATURE = "GS1-Signature";
   public static final String ISO8601_TIMESTAMP_PATTERN = "yyyy-MM-dd'T'HH:mm:ss.SSSZ";
   public static final String DOCUMENT_TYPE = "DocumentType";

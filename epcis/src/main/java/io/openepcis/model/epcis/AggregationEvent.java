@@ -15,6 +15,7 @@
  */
 package io.openepcis.model.epcis;
 
+import io.openepcis.model.epcis.util.CbvTerms;
 import com.fasterxml.jackson.annotation.*;
 import io.openepcis.identifiers.converter.util.ConverterUtil;
 import io.openepcis.model.epcis.extension.OpenEPCISExtension;
@@ -90,7 +91,7 @@ public class AggregationEvent extends EPCISEvent implements XmlSupportExtension 
     if (bizTransactionList != null && !bizTransactionList.isEmpty()) {
       bizTransactionList.forEach(bizTransaction -> {
         if (bizTransaction.getType() != null && !bizTransaction.getType().equals("")) {
-          bizTransaction.setType(ConverterUtil.toBareStringVocabulary(bizTransaction.getType()));
+          bizTransaction.setType(CbvTerms.bare(bizTransaction.getType()));
         }
       });
     }

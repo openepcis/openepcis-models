@@ -15,6 +15,7 @@
  */
 package io.openepcis.model.epcis;
 
+import io.openepcis.model.epcis.util.CbvTerms;
 import com.fasterxml.jackson.annotation.*;
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
 import com.fasterxml.jackson.databind.annotation.JsonSerialize;
@@ -129,7 +130,7 @@ public class TransformationEvent extends EPCISEvent implements XmlSupportExtensi
     if (bizTransactionList != null && !bizTransactionList.isEmpty()) {
       bizTransactionList.forEach(bizTransaction -> {
         if (bizTransaction.getType() != null && !bizTransaction.getType().equals("")) {
-          bizTransaction.setType(ConverterUtil.toBareStringVocabulary(bizTransaction.getType()));
+          bizTransaction.setType(CbvTerms.bare(bizTransaction.getType()));
         }
       });
     }
@@ -138,13 +139,13 @@ public class TransformationEvent extends EPCISEvent implements XmlSupportExtensi
       // If Set elements are present then add it to List
       if (persistentDisposition.getSet() != null && !persistentDisposition.getSet().isEmpty()) {
         final List<String> setList = new ArrayList<>();
-        persistentDisposition.getSet().forEach(set -> setList.add(ConverterUtil.toBareStringVocabulary(set)));
+        persistentDisposition.getSet().forEach(set -> setList.add(CbvTerms.bare(set)));
         persistentDisposition.setSet(setList);
       }
       // If Unset elements are present then add it to List
       if (persistentDisposition.getUnset() != null && !persistentDisposition.getUnset().isEmpty()) {
         final List<String> unsetList = new ArrayList<>();
-        persistentDisposition.getUnset().forEach(unset -> unsetList.add(ConverterUtil.toBareStringVocabulary(unset)));
+        persistentDisposition.getUnset().forEach(unset -> unsetList.add(CbvTerms.bare(unset)));
         persistentDisposition.setUnset(unsetList);
       }
     }

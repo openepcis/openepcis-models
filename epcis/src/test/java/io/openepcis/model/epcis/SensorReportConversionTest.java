@@ -55,12 +55,16 @@ class SensorReportConversionTest {
   @CsvSource({
     "gs1:Temperature, Temperature",
     "gs1:MT-Temperature, Temperature",
-    "gs1:AT-Humidity, Humidity",
+    "gs1:AT-RelativeHumidity, RelativeHumidity",
+    "gs1:AT-Humidity, gs1:Humidity",
     "https://ref.gs1.org/voc/Voltage, Voltage",
+    "https://gs1.org/voc/Voltage, Voltage",
+    "gs1:EffectiveDoseRate, gs1:EffectiveDoseRate",
+    "https://gs1.org/voc/Molar_concentration, gs1:Molar_concentration",
     "eubat:StateOfHealth, eubat:StateOfHealth",
     "https://ref.openepcis.org/extensions/eu/battery/StateOfHealth, https://ref.openepcis.org/extensions/eu/battery/StateOfHealth"
   })
-  @DisplayName("XML->JSON strips only the gs1: prefix of GS1 sensor types")
+  @DisplayName("XML->JSON strips the gs1: prefix of standard GS1 sensor types only")
   void jsonSensorType(final String xml, final String json) {
     assertEquals(json, SensorReport.toJsonSensorType(xml));
   }
@@ -151,5 +155,21 @@ class SensorReportConversionTest {
     // XML -> JSON: the declared prefix and the standard gs1 prefix, never one derived from the URI (ns:, voc:)
     report.afterUnmarshal(null, null);
     assertEquals(Map.of("ex:meta", "m1", "gs1:attr", "g"), report.getUserExtensions());
+  }
+
+  /** A marshaller without a CustomExtensionAdapter (the REST layer's) still writes user extensions. */
+  @Test
+  void userExtensionsMarshalWithoutAnAdapter() throws Exception {
+    final SensorElementList element = new SensorElementList();
+    element.setUserExtensions(new java.util.HashMap<>(Map.of("example:someUserField", "abc123")));
+    final ReadPoint readPoint = new ReadPoint();
+    readPoint.setId(URI.create("urn:epc:id:sgln:4023333.00000.0"));
+    readPoint.setUserExtensions(new java.util.HashMap<>(Map.of("example:gs1ES", "(414)4023333000000")));
+    final StringWriter xml = new StringWriter();
+    final Marshaller m = JAXBContext.newInstance(SensorElementList.class, ReadPoint.class).createMarshaller();
+    m.marshal(new JAXBElement<>(new QName("sensorElement"), SensorElementList.class, element), xml);
+    m.marshal(new JAXBElement<>(new QName("readPoint"), ReadPoint.class, readPoint), xml);
+    assertTrue(xml.toString().contains("abc123"), xml.toString());
+    assertTrue(xml.toString().contains("(414)4023333000000"), xml.toString());
   }
 }

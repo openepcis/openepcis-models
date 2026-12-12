@@ -21,6 +21,7 @@ import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
 import java.util.List;
 import java.util.Locale;
+import java.util.UUID;
 import org.jboss.resteasy.reactive.RestResponse;
 
 /**
@@ -36,6 +37,8 @@ import org.jboss.resteasy.reactive.RestResponse;
  */
 public final class ProblemResponses {
 
+  private static final org.slf4j.Logger log = org.slf4j.LoggerFactory.getLogger(ProblemResponses.class);
+
   /** RFC 9457, section 3. */
   public static final String PROBLEM_JSON = "application/problem+json";
 
@@ -45,6 +48,16 @@ public final class ProblemResponses {
   private ProblemResponses() {}
 
   public static RestResponse<ProblemResponseBody> of(final Response.StatusType status, final ProblemResponseBody body, final HttpHeaders headers) {
+    // a client tells errors apart by the problem types of the standard, never by our class names
+    body.setType(EpcisProblemTypes.standardize(body.getType(), status.getStatusCode()));
+    if (status.getStatusCode() == 500 && body.getInstance() == null) {
+      // A server fault tells the client nothing of its cause, whose message may name hosts,
+      // indices or shards (RFC 9457, section 5); the cause is logged under the instance id.
+      final String instance = "urn:uuid:" + UUID.randomUUID();
+      log.error("{}: {}", instance, body.getDetail());
+      body.setInstance(instance);
+      body.setDetail("An internal error occurred. It is logged under " + instance + ".");
+    }
     // the format follows Accept, so a cache must keep the JSON and the XML answer apart (RFC 9110 12.5.5)
     return RestResponse.ResponseBuilder.create(status, body).type(mediaType(headers)).header(HttpHeaders.VARY, HttpHeaders.ACCEPT).build();
   }

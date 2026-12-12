@@ -15,13 +15,14 @@
  */
 package io.openepcis.model.epcis.exception;
 
+/** The repository could not answer (search, shards, point in time): a server fault, 500. */
 public class QueryExecutionException extends EPCISException {
 
   public QueryExecutionException(String message) {
-    super(message, 400);
+    super(message, 500);
   }
 
   public QueryExecutionException(String message, Throwable t) {
-    super(message, 400, t);
+    super(message, 500, t);
   }
 }

@@ -98,7 +98,11 @@ public class SensorMetadata implements Serializable, NamespaceContextAware {
     // User-Extensions MAP
     if (anyAttributes != null) {
       userExtensions = new HashMap<>();
-      anyAttributes.forEach((key, value) -> userExtensions.put(CommonExtensionModifier.getNamespacePrefix(key, namespaceContext), value));
+      // the prefixes the document declares (example:cv); without them the prefix was guessed from
+      // the URI's last segment and http://ns.example.com/epcis became epcis:
+      final ConversionNamespaceContext context = namespaceContext != null ? namespaceContext
+          : ConversionNamespaceContext.fromUnmarshaller(m).orElse(null);
+      anyAttributes.forEach((key, value) -> userExtensions.put(CommonExtensionModifier.getNamespacePrefix(key, context), value));
       anyAttributes = new HashMap<>();
     }
   }
