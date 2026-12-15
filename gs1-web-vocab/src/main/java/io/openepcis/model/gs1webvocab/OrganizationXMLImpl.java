@@ -215,22 +215,22 @@ public class OrganizationXMLImpl
     protected OrganizationXMLImpl.Owns owns;
 
     @XmlElement(required = true)
-    protected OrganizationXMLImpl parentOrganizationXMLImpl;
+    protected OrganizationXMLImpl parentOrganization;
 
     @XmlElement(required = true)
     protected String partyGLN;
 
     @XmlElement(required = true)
-    protected OrganizationXMLImpl replacedByOrganizationXMLImpl;
+    protected OrganizationXMLImpl replacedByOrganization;
 
     @XmlElement(required = true)
-    protected OrganizationXMLImpl replacedOrganizationXMLImpl;
+    protected OrganizationXMLImpl replacedOrganization;
 
     @XmlElement(required = true)
     protected PlaceXMLImpl responsibleForLocation;
 
     @XmlElement(required = true)
-    protected OrganizationXMLImpl subOrganizationXMLImpl;
+    protected OrganizationXMLImpl subOrganization;
 
     @XmlElement(required = true)
     protected PlaceXMLImpl usesManagedLocation;
@@ -696,7 +696,7 @@ public class OrganizationXMLImpl
      */
     @Override
     public OrganizationXMLImpl getParentOrganization() {
-        return parentOrganizationXMLImpl;
+        return parentOrganization;
     }
 
     /**
@@ -706,7 +706,7 @@ public class OrganizationXMLImpl
      */
     @Override
     public void setParentOrganization(OrganizationXMLImpl value) {
-        this.parentOrganizationXMLImpl = value;
+        this.parentOrganization = value;
     }
 
     /**
@@ -736,7 +736,7 @@ public class OrganizationXMLImpl
      */
     @Override
     public OrganizationXMLImpl getReplacedByOrganization() {
-        return replacedByOrganizationXMLImpl;
+        return replacedByOrganization;
     }
 
     /**
@@ -746,7 +746,7 @@ public class OrganizationXMLImpl
      */
     @Override
     public void setReplacedByOrganization(OrganizationXMLImpl value) {
-        this.replacedByOrganizationXMLImpl = value;
+        this.replacedByOrganization = value;
     }
 
     /**
@@ -756,7 +756,7 @@ public class OrganizationXMLImpl
      */
     @Override
     public OrganizationXMLImpl getReplacedOrganization() {
-        return replacedOrganizationXMLImpl;
+        return replacedOrganization;
     }
 
     /**
@@ -766,7 +766,7 @@ public class OrganizationXMLImpl
      */
     @Override
     public void setReplacedOrganization(OrganizationXMLImpl value) {
-        this.replacedOrganizationXMLImpl = value;
+        this.replacedOrganization = value;
     }
 
     /**
@@ -796,7 +796,7 @@ public class OrganizationXMLImpl
      */
     @Override
     public OrganizationXMLImpl getSubOrganization() {
-        return subOrganizationXMLImpl;
+        return subOrganization;
     }
 
     /**
@@ -806,7 +806,7 @@ public class OrganizationXMLImpl
      */
     @Override
     public void setSubOrganization(OrganizationXMLImpl value) {
-        this.subOrganizationXMLImpl = value;
+        this.subOrganization = value;
     }
 
     /**

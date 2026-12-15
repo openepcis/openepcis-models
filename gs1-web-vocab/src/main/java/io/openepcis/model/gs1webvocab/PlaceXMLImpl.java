@@ -147,10 +147,10 @@ public class PlaceXMLImpl
     protected ContactPointXMLImpl contactPoint;
 
     @XmlElement(required = true)
-    protected PlaceXMLImpl containedInPlaceXMLImpl;
+    protected PlaceXMLImpl containedInPlace;
 
     @XmlElement(required = true)
-    protected PlaceXMLImpl containsPlaceXMLImpl;
+    protected PlaceXMLImpl containsPlace;
 
     @XmlElement(required = true)
     protected String digitalAddress;
@@ -203,16 +203,16 @@ public class PlaceXMLImpl
     protected OrganizationXMLImpl primaryLocationOf;
 
     @XmlElement(required = true)
-    protected OrganizationXMLImpl relatedOrganizationXMLImpl;
+    protected OrganizationXMLImpl relatedOrganization;
 
     @XmlElement(required = true)
-    protected PlaceXMLImpl replacedByPlaceXMLImpl;
+    protected PlaceXMLImpl replacedByPlace;
 
     @XmlElement(required = true)
-    protected PlaceXMLImpl replacedPlaceXMLImpl;
+    protected PlaceXMLImpl replacedPlace;
 
     @XmlElement(required = true)
-    protected OrganizationXMLImpl responsibleOrganizationXMLImpl;
+    protected OrganizationXMLImpl responsibleOrganization;
 
     /**
      * Gets the value of the additionalLocationID property.
@@ -341,7 +341,7 @@ public class PlaceXMLImpl
      */
     @Override
     public PlaceXMLImpl getContainedInPlace() {
-        return containedInPlaceXMLImpl;
+        return containedInPlace;
     }
 
     /**
@@ -351,7 +351,7 @@ public class PlaceXMLImpl
      */
     @Override
     public void setContainedInPlace(PlaceXMLImpl value) {
-        this.containedInPlaceXMLImpl = value;
+        this.containedInPlace = value;
     }
 
     /**
@@ -361,7 +361,7 @@ public class PlaceXMLImpl
      */
     @Override
     public PlaceXMLImpl getContainsPlace() {
-        return containsPlaceXMLImpl;
+        return containsPlace;
     }
 
     /**
@@ -371,7 +371,7 @@ public class PlaceXMLImpl
      */
     @Override
     public void setContainsPlace(PlaceXMLImpl value) {
-        this.containsPlaceXMLImpl = value;
+        this.containsPlace = value;
     }
 
     /**
@@ -711,7 +711,7 @@ public class PlaceXMLImpl
      */
     @Override
     public OrganizationXMLImpl getRelatedOrganization() {
-        return relatedOrganizationXMLImpl;
+        return relatedOrganization;
     }
 
     /**
@@ -721,7 +721,7 @@ public class PlaceXMLImpl
      */
     @Override
     public void setRelatedOrganization(OrganizationXMLImpl value) {
-        this.relatedOrganizationXMLImpl = value;
+        this.relatedOrganization = value;
     }
 
     /**
@@ -731,7 +731,7 @@ public class PlaceXMLImpl
      */
     @Override
     public PlaceXMLImpl getReplacedByPlace() {
-        return replacedByPlaceXMLImpl;
+        return replacedByPlace;
     }
 
     /**
@@ -741,7 +741,7 @@ public class PlaceXMLImpl
      */
     @Override
     public void setReplacedByPlace(PlaceXMLImpl value) {
-        this.replacedByPlaceXMLImpl = value;
+        this.replacedByPlace = value;
     }
 
     /**
@@ -751,7 +751,7 @@ public class PlaceXMLImpl
      */
     @Override
     public PlaceXMLImpl getReplacedPlace() {
-        return replacedPlaceXMLImpl;
+        return replacedPlace;
     }
 
     /**
@@ -761,7 +761,7 @@ public class PlaceXMLImpl
      */
     @Override
     public void setReplacedPlace(PlaceXMLImpl value) {
-        this.replacedPlaceXMLImpl = value;
+        this.replacedPlace = value;
     }
 
     /**
@@ -771,7 +771,7 @@ public class PlaceXMLImpl
      */
     @Override
     public OrganizationXMLImpl getResponsibleOrganization() {
-        return responsibleOrganizationXMLImpl;
+        return responsibleOrganization;
     }
 
     /**
@@ -781,7 +781,7 @@ public class PlaceXMLImpl
      */
     @Override
     public void setResponsibleOrganization(OrganizationXMLImpl value) {
-        this.responsibleOrganizationXMLImpl = value;
+        this.responsibleOrganization = value;
     }
 
     /**

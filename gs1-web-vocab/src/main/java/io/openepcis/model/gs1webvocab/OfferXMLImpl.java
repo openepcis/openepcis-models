@@ -129,7 +129,7 @@ public class OfferXMLImpl
     protected LinkedHashMap<String, String> offerDescription;
 
     @XmlElement(required = true)
-    protected DiscountXMLImpl offerDiscountXMLImpl;
+    protected DiscountXMLImpl offerDiscount;
 
     @XmlElement(required = true)
     protected ReferencedFileDetailsXMLImpl offerRedemptionURL;
@@ -138,7 +138,7 @@ public class OfferXMLImpl
     protected String paymentTerms;
 
     @XmlElement(required = true)
-    protected PriceSpecificationXMLImpl priceSpecificationXMLImpl;
+    protected PriceSpecificationXMLImpl priceSpecification;
 
     @XmlElement(required = true)
     protected OrganizationXMLImpl seeker;
@@ -339,7 +339,7 @@ public class OfferXMLImpl
      */
     @Override
     public DiscountXMLImpl getOfferDiscount() {
-        return offerDiscountXMLImpl;
+        return offerDiscount;
     }
 
     /**
@@ -349,7 +349,7 @@ public class OfferXMLImpl
      */
     @Override
     public void setOfferDiscount(DiscountXMLImpl value) {
-        this.offerDiscountXMLImpl = value;
+        this.offerDiscount = value;
     }
 
     /**
@@ -399,7 +399,7 @@ public class OfferXMLImpl
      */
     @Override
     public PriceSpecificationXMLImpl getPriceSpecification() {
-        return priceSpecificationXMLImpl;
+        return priceSpecification;
     }
 
     /**
@@ -409,7 +409,7 @@ public class OfferXMLImpl
      */
     @Override
     public void setPriceSpecification(PriceSpecificationXMLImpl value) {
-        this.priceSpecificationXMLImpl = value;
+        this.priceSpecification = value;
     }
 
     /**

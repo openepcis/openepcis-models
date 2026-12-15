@@ -194,7 +194,7 @@ import java.util.List;
                 "hasSerialNumber",
                 "hasThirdPartyControlledSerialNumber",
                 "healthClaimDescription",
-                "image",
+                "images",
                 "inPackageDepth",
                 "inPackageDiameter",
                 "inPackageHeight",
@@ -237,7 +237,7 @@ import java.util.List;
                 "replacedByProduct",
                 "replacedProduct",
                 "sellByDate",
-                "sizeCode",
+                "sizeCodes",
                 "supplierSpecifiedMinimumConsumerStorageDays",
                 "targetMarket",
                 "variantDescription",
@@ -420,7 +420,7 @@ public class ProductXMLImpl
     @XmlElement(required = true)
     protected LinkedHashMap<String, String> healthClaimDescription;
 
-    @XmlElement(required = true)
+    @XmlElement(name = "image", required = true)
     protected List<ReferencedFileDetailsXMLImpl> images;
 
     @XmlElement(required = true)
@@ -564,7 +564,7 @@ public class ProductXMLImpl
     @XmlSchemaType(name = "date")
     protected LocalDate sellByDate;
 
-    @XmlElement(required = true)
+    @XmlElement(name = "sizeCode", required = true)
     protected List<SizeCodeDetailsXMLImpl> sizeCodes;
 
     @XmlElement(required = true)
