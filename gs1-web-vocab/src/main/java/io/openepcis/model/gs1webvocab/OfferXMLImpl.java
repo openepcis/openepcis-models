@@ -77,10 +77,10 @@ import java.util.LinkedHashMap;
                 "eligibleQuantityMinimum",
                 "itemOffered",
                 "offerDescription",
-                "offerDiscount",
+                "offerDiscountXMLImpl",
                 "offerRedemptionURL",
                 "paymentTerms",
-                "priceSpecification",
+                "priceSpecificationXMLImpl",
                 "seeker",
                 "seller",
                 "warranty"
@@ -128,7 +128,7 @@ public class OfferXMLImpl
     @XmlElement(required = true)
     protected LinkedHashMap<String, String> offerDescription;
 
-    @XmlElement(required = true)
+    @XmlElement(name = "offerDiscount", required = true)
     protected DiscountXMLImpl offerDiscountXMLImpl;
 
     @XmlElement(required = true)
@@ -137,7 +137,7 @@ public class OfferXMLImpl
     @XmlElement(required = true)
     protected String paymentTerms;
 
-    @XmlElement(required = true)
+    @XmlElement(name = "priceSpecification", required = true)
     protected PriceSpecificationXMLImpl priceSpecificationXMLImpl;
 
     @XmlElement(required = true)

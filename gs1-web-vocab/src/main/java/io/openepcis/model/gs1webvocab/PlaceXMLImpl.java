@@ -94,8 +94,8 @@ import java.util.List;
                 "baseLocation",
                 "certification",
                 "contactPoint",
-                "containedInPlace",
-                "containsPlace",
+                "containedInPlaceXMLImpl",
+                "containsPlaceXMLImpl",
                 "digitalAddress",
                 "digitalLocationName",
                 "geo",
@@ -112,10 +112,10 @@ import java.util.List;
                 "ownedBy",
                 "physicalLocationName",
                 "primaryLocationOf",
-                "relatedOrganization",
-                "replacedByPlace",
-                "replacedPlace",
-                "responsibleOrganization"
+                "relatedOrganizationXMLImpl",
+                "replacedByPlaceXMLImpl",
+                "replacedPlaceXMLImpl",
+                "responsibleOrganizationXMLImpl"
         })
 public class PlaceXMLImpl
         implements Place<
@@ -146,10 +146,10 @@ public class PlaceXMLImpl
     @XmlElement(required = true)
     protected ContactPointXMLImpl contactPoint;
 
-    @XmlElement(required = true)
+    @XmlElement(name = "containedInPlace", required = true)
     protected PlaceXMLImpl containedInPlaceXMLImpl;
 
-    @XmlElement(required = true)
+    @XmlElement(name = "containsPlace", required = true)
     protected PlaceXMLImpl containsPlaceXMLImpl;
 
     @XmlElement(required = true)
@@ -202,16 +202,16 @@ public class PlaceXMLImpl
     @XmlElement(required = true)
     protected OrganizationXMLImpl primaryLocationOf;
 
-    @XmlElement(required = true)
+    @XmlElement(name = "relatedOrganization", required = true)
     protected OrganizationXMLImpl relatedOrganizationXMLImpl;
 
-    @XmlElement(required = true)
+    @XmlElement(name = "replacedByPlace", required = true)
     protected PlaceXMLImpl replacedByPlaceXMLImpl;
 
-    @XmlElement(required = true)
+    @XmlElement(name = "replacedPlace", required = true)
     protected PlaceXMLImpl replacedPlaceXMLImpl;
 
-    @XmlElement(required = true)
+    @XmlElement(name = "responsibleOrganization", required = true)
     protected OrganizationXMLImpl responsibleOrganizationXMLImpl;
 
     /**

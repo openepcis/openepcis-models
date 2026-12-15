@@ -125,12 +125,12 @@ import java.util.List;
                 "organizationRole",
                 "ownedBy",
                 "owns",
-                "parentOrganization",
+                "parentOrganizationXMLImpl",
                 "partyGLN",
-                "replacedByOrganization",
-                "replacedOrganization",
+                "replacedByOrganizationXMLImpl",
+                "replacedOrganizationXMLImpl",
                 "responsibleForLocation",
-                "subOrganization",
+                "subOrganizationXMLImpl",
                 "usesManagedLocation"
         })
 public class OrganizationXMLImpl
@@ -214,22 +214,22 @@ public class OrganizationXMLImpl
     @XmlElement(required = true)
     protected OrganizationXMLImpl.Owns owns;
 
-    @XmlElement(required = true)
+    @XmlElement(name = "parentOrganization", required = true)
     protected OrganizationXMLImpl parentOrganizationXMLImpl;
 
     @XmlElement(required = true)
     protected String partyGLN;
 
-    @XmlElement(required = true)
+    @XmlElement(name = "replacedByOrganization", required = true)
     protected OrganizationXMLImpl replacedByOrganizationXMLImpl;
 
-    @XmlElement(required = true)
+    @XmlElement(name = "replacedOrganization", required = true)
     protected OrganizationXMLImpl replacedOrganizationXMLImpl;
 
     @XmlElement(required = true)
     protected PlaceXMLImpl responsibleForLocation;
 
-    @XmlElement(required = true)
+    @XmlElement(name = "subOrganization", required = true)
     protected OrganizationXMLImpl subOrganizationXMLImpl;
 
     @XmlElement(required = true)
