@@ -77,10 +77,10 @@ import java.util.LinkedHashMap;
                 "eligibleQuantityMinimum",
                 "itemOffered",
                 "offerDescription",
-                "offerDiscountXMLImpl",
+                "offerDiscount",
                 "offerRedemptionURL",
                 "paymentTerms",
-                "priceSpecificationXMLImpl",
+                "priceSpecification",
                 "seeker",
                 "seller",
                 "warranty"
@@ -128,8 +128,8 @@ public class OfferXMLImpl
     @XmlElement(required = true)
     protected LinkedHashMap<String, String> offerDescription;
 
-    @XmlElement(name = "offerDiscount", required = true)
-    protected DiscountXMLImpl offerDiscountXMLImpl;
+    @XmlElement(required = true)
+    protected DiscountXMLImpl offerDiscount;
 
     @XmlElement(required = true)
     protected ReferencedFileDetailsXMLImpl offerRedemptionURL;
@@ -137,8 +137,8 @@ public class OfferXMLImpl
     @XmlElement(required = true)
     protected String paymentTerms;
 
-    @XmlElement(name = "priceSpecification", required = true)
-    protected PriceSpecificationXMLImpl priceSpecificationXMLImpl;
+    @XmlElement(required = true)
+    protected PriceSpecificationXMLImpl priceSpecification;
 
     @XmlElement(required = true)
     protected OrganizationXMLImpl seeker;
@@ -339,7 +339,7 @@ public class OfferXMLImpl
      */
     @Override
     public DiscountXMLImpl getOfferDiscount() {
-        return offerDiscountXMLImpl;
+        return offerDiscount;
     }
 
     /**
@@ -349,7 +349,7 @@ public class OfferXMLImpl
      */
     @Override
     public void setOfferDiscount(DiscountXMLImpl value) {
-        this.offerDiscountXMLImpl = value;
+        this.offerDiscount = value;
     }
 
     /**
@@ -399,7 +399,7 @@ public class OfferXMLImpl
      */
     @Override
     public PriceSpecificationXMLImpl getPriceSpecification() {
-        return priceSpecificationXMLImpl;
+        return priceSpecification;
     }
 
     /**
@@ -409,7 +409,7 @@ public class OfferXMLImpl
      */
     @Override
     public void setPriceSpecification(PriceSpecificationXMLImpl value) {
-        this.priceSpecificationXMLImpl = value;
+        this.priceSpecification = value;
     }
 
     /**
