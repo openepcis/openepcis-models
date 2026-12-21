@@ -56,7 +56,7 @@ class ExtensionElementReaderTest {
   }
 
   @Test
-  @DisplayName("ObjectEvent_with_masterDataAvailableFor_gs1_webVoc_only: three elements, three objects, unprefixed children")
+  @DisplayName("a repeated extension element: three elements, three objects, unprefixed children")
   void repeatedExtensionElementsStayApart() throws Exception {
     final Map<String, Object> extensions =
         userExtensionsOf(
@@ -117,7 +117,7 @@ class ExtensionElementReaderTest {
   }
 
   @Test
-  @DisplayName("ObjectEvent_with_masterDataAvailableFor_very_mixed_voc: qualified, unqualified and nested children")
+  @DisplayName("a repeated extension element: qualified, unqualified and nested children")
   void mixedChildren() throws Exception {
     final Map<String, Object> extensions =
         userExtensionsOf(
