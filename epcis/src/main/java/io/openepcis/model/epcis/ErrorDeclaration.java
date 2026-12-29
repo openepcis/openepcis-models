@@ -40,6 +40,7 @@ import org.eclipse.persistence.oxm.annotations.XmlPath;
 @XmlType(propOrder = {"declarationTime", "reason", "correctiveEventIDs", "extension", "anyElements"})
 public class ErrorDeclaration implements Serializable {
   @XmlElement(name = "declarationTime", required = true)
+  @XmlJavaTypeAdapter(CustomInstantAdapter.class)
   private OffsetDateTime declarationTime;
   private String reason;
   @XmlElementWrapper(name = "correctiveEventIDs")
