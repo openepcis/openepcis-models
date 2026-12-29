@@ -17,6 +17,8 @@ package io.openepcis.model.epcis;
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -52,12 +54,19 @@ class EPCISQueryDocumentContextTest {
     }
 
     private static List<Object> contextOf(final EPCISEvent... events) {
-        final EPCISQueryDocument document = new EPCISQueryDocument(
+        return documentOf(Optional.empty(), events).getContext();
+    }
+
+    private static EPCISQueryDocument documentOf(final Optional<String> maxVersion, final EPCISEvent... events) {
+        return new EPCISQueryDocument(
                 new EPCISQueryBody(EpcisQueryResult.builder()
                         .resultsBody(new QueryResultsBody(List.of(events)))
                         .build()),
-                Optional.empty());
-        return document.getContext();
+                maxVersion);
+    }
+
+    private static String link(final String version) {
+        return "https://ref.gs1.org/standards/epcis/" + ("live".equals(version) ? "" : version + "/") + "epcis-context.jsonld";
     }
 
     @SuppressWarnings("unchecked")
@@ -127,5 +136,30 @@ class EPCISQueryDocumentContextTest {
         final List<Object> context = contextOf(new ObjectEvent(), new ObjectEvent());
         assertEquals(1, context.size(), "was " + context);
         assertTrue(context.get(0) instanceof String);
+    }
+
+    @ParameterizedTest(name = "highest version {0}, captured with {1} -> {2}")
+    @DisplayName("The GS1 context link and schemaVersion 2.0 for every 2.0 version")
+    @CsvSource({
+            // highest version of the service, version in the captured link, version in the answer
+            "    ,  live,  live",
+            "    ,  2.0.0, 2.0.0",
+            "    ,  2.0.1, 2.0.1",
+            "2.0.0, live,  live",
+            "2.0.0, 2.0.0, live",
+            "2.0.0, 2.0.1, 2.0.1",
+            "2.0.1, live,  live",
+            "2.0.1, 2.0.0, live",
+            "2.0.1, 2.0.1, live",
+            "2.0.1, 2.1.0, 2.1.0"
+    })
+    void contextLinkAndSchemaVersion(final String max, final String captured, final String expected) {
+        final ObjectEvent event = new ObjectEvent();
+        event.setContextInfo(new ArrayList<>(List.of(link(captured))));
+
+        final EPCISQueryDocument document = documentOf(Optional.ofNullable(max), event);
+
+        assertEquals(List.of(link(expected)), document.getContext());
+        assertEquals("2.0", document.getSchemaVersion());
     }
 }
