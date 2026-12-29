@@ -70,6 +70,13 @@ class ExtensionRoundTripTest {
   }
 
   @Test
+  @DisplayName("namespaces without a prefix are kept")
+  void namespacesWithoutPrefix() throws Exception {
+    assertRoundTrip(
+        extensionsOf("<a xmlns=\"urn:a\"><b xmlns=\"urn:b\">x</b><c xmlns=\"\">y</c></a>"));
+  }
+
+  @Test
   @DisplayName("attributes with a child named value and another child: all children are written")
   void attributesWithValueChildAndSibling() throws Exception {
     assertRoundTrip(

@@ -74,6 +74,9 @@ public class ConversionNamespaceContext {
   private final Map<String, String> documentNamespaces = new ConcurrentHashMap<>();
   private final Map<String, String> eventNamespaces = new ConcurrentHashMap<>();
 
+  // Prefixes given to event namespaces that the document uses without a prefix
+  private final Set<String> generatedPrefixes = ConcurrentHashMap.newKeySet();
+
   /**
    * Creates a new empty namespace context.
    */
@@ -277,6 +280,39 @@ public class ConversionNamespaceContext {
     }
   }
 
+  /**
+   * Registers the namespace of an event extension and returns the prefix to use for it. An extension
+   * without a prefix gets the prefix the document already has for its namespace, or else the next
+   * free one: ns1, ns2, ...
+   *
+   * @param namespaceURI the namespace URI of the extension
+   * @param prefix the prefix of the extension, or null if it has none
+   * @return the prefix to use
+   */
+  public String registerExtensionNamespace(final String namespaceURI, final String prefix) {
+    if (isNonEmpty(prefix)) {
+      populateEventNamespaces(namespaceURI, prefix);
+      // Another prefix is needed only when a generated one took this name for another namespace
+      if (!generatedPrefixes.contains(prefix) || namespaceURI.equals(eventNamespaces.get(prefix))) {
+        return prefix;
+      }
+    }
+    final String known = findPrefixByNamespace(namespaceURI).orElse(null);
+    // An event may bind a prefix of the document again, to another namespace
+    if (known != null && namespaceURI.equals(findNamespaceByPrefix(known).orElse(null))) {
+      populateEventNamespaces(namespaceURI, known);
+      return known;
+    }
+    int number = 1;
+    while (findNamespaceByPrefix("ns" + number).isPresent()) {
+      number++;
+    }
+    final String generated = "ns" + number;
+    generatedPrefixes.add(generated);
+    populateEventNamespaces(namespaceURI, generated);
+    return generated;
+  }
+
   // ==================== Reset Methods ====================
 
   /**
@@ -284,6 +320,7 @@ public class ConversionNamespaceContext {
    */
   public void resetEventNamespaces() {
     eventNamespaces.clear();
+    generatedPrefixes.clear();
   }
 
   /**
@@ -292,6 +329,7 @@ public class ConversionNamespaceContext {
   public void resetAllNamespaces() {
     documentNamespaces.clear();
     eventNamespaces.clear();
+    generatedPrefixes.clear();
   }
 
   // ==================== Retrieval Methods ====================

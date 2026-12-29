@@ -40,6 +40,11 @@ class ExtensionElementReaderTest {
   // What JAXB hands EPCISEvent.afterUnmarshal: the namespaced (extension) children of the event,
   // as DOM elements of a namespace-aware parse.
   private static Map<String, Object> userExtensionsOf(final String objectEvent) throws Exception {
+    return userExtensionsOf(objectEvent, new ConversionNamespaceContext());
+  }
+
+  private static Map<String, Object> userExtensionsOf(
+      final String objectEvent, final ConversionNamespaceContext namespaces) throws Exception {
     final DocumentBuilderFactory dbf = DocumentBuilderFactory.newInstance();
     dbf.setNamespaceAware(true);
     final Document doc =
@@ -52,7 +57,7 @@ class ExtensionElementReaderTest {
         anyElements.add(element);
       }
     }
-    return new ExtensionsModifier().createObject(anyElements, new ConversionNamespaceContext());
+    return new ExtensionsModifier().createObject(anyElements, namespaces);
   }
 
   @Test
@@ -196,5 +201,61 @@ class ExtensionElementReaderTest {
     org.junit.jupiter.api.Assertions.assertEquals("", extensions.get("example:flag"), extensions.toString());
     org.junit.jupiter.api.Assertions.assertEquals(
         Map.of("example:inner", ""), extensions.get("example:wrapper"), extensions.toString());
+  }
+
+  @Test
+  @DisplayName("a namespace without a prefix: the prefix of the document, else the next free one")
+  void namespaceWithoutPrefix() throws Exception {
+    final ConversionNamespaceContext namespaces = new ConversionNamespaceContext();
+    namespaces.populateDocumentNamespaces("https://a.example/", "ex");
+    namespaces.populateDocumentNamespaces("https://other.example/", "ns1");
+
+    final Map<String, Object> extensions =
+        userExtensionsOf(
+            """
+            <ObjectEvent>
+              <note xmlns="https://a.example/"><part>1</part></note>
+              <note xmlns="https://b.example/"><part xmlns="https://c.example/">2</part></note>
+              <note xmlns="urn:epcglobal:epcis:xsd:2">an EPCIS namespace is left as it is</note>
+            </ObjectEvent>
+            """,
+            namespaces);
+
+    assertEquals(
+        Map.of(
+            "ex:note", Map.of("ex:part", "1"),
+            "ns2:note", Map.of("ns3:part", "2"),
+            "note", "an EPCIS namespace is left as it is"),
+        extensions);
+    assertEquals(
+        Map.of("ns2", "https://b.example/", "ns3", "https://c.example/"),
+        namespaces.getEventOnlyNamespacesForContext());
+  }
+
+  @Test
+  @DisplayName("a generated prefix never takes over a prefix that the event binds itself")
+  void generatedPrefixMeetsPrefixOfTheEvent() throws Exception {
+    final ConversionNamespaceContext namespaces = new ConversionNamespaceContext();
+    namespaces.populateDocumentNamespaces("https://a.example/", "ex");
+    namespaces.populateEventNamespaces("https://b.example/", "ex");
+
+    final Map<String, Object> extensions =
+        userExtensionsOf(
+            """
+            <ObjectEvent>
+              <note xmlns="https://a.example/">1</note>
+              <ns1:note xmlns:ns1="https://c.example/">2</ns1:note>
+            </ObjectEvent>
+            """,
+            namespaces);
+    assertEquals(Map.of("ns1:note", "1", "ns2:note", "2"), extensions);
+
+    // the next event starts again, so its own ns1 stays
+    namespaces.resetEventNamespaces();
+    assertEquals(
+        Map.of("ns1:note", "3"),
+        userExtensionsOf(
+            "<ObjectEvent><ns1:note xmlns:ns1=\"https://c.example/\">3</ns1:note></ObjectEvent>",
+            namespaces));
   }
 }
