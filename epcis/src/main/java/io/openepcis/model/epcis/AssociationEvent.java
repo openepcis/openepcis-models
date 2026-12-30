@@ -27,13 +27,13 @@ import java.util.List;
 import java.util.Map;
 import javax.xml.parsers.ParserConfigurationException;
 
-@XmlType(name = "AssociationEvent", namespace = "urn:epcglobal:epcis:xsd:2", propOrder = {"eventTime", "eventTimeZoneOffset", "recordTime", "eventID", "errorDeclaration", "certificationInfo", "baseExtension", "parentID", "childEPCs", "childQuantityList", "action", "bizStep", "disposition", "readPoint", "bizLocation", "bizTransactionList", "sourceList", "destinationList", "sensorElementList", "extension", "anyElements"}, factoryClass = ObjectFactory.class, factoryMethod = "createAssociationEvent")
+@XmlType(name = "AssociationEvent", namespace = "urn:epcglobal:epcis:xsd:2", propOrder = {"eventTime", "recordTime", "eventTimeZoneOffset", "eventID", "errorDeclaration", "certificationInfo", "baseExtension", "parentID", "childEPCs", "childQuantityList", "action", "bizStep", "disposition", "readPoint", "bizLocation", "bizTransactionList", "sourceList", "destinationList", "sensorElementList", "extension", "anyElements"}, factoryClass = ObjectFactory.class, factoryMethod = "createAssociationEvent")
 @JsonTypeInfo(use = JsonTypeInfo.Id.NAME, visible = true, property = "type")
 @JsonTypeName("AssociationEvent")
 @JsonInclude(JsonInclude.Include.NON_NULL)
 @XmlAccessorType(XmlAccessType.FIELD)
 @XmlRootElement(name = "AssociationEvent")
-@JsonPropertyOrder({"contextInfo", "type", "eventTime", "eventTimeZoneOffset", "recordTime", "eventID", "errorDeclaration", "certificationInfo", "parentID", "childEPCs", "childQuantityList", "action", "bizStep", "disposition", "readPoint", "bizLocation", "bizTransactionList", "sourceList", "destinationList", "sensorElementList", "userExtensions"})
+@JsonPropertyOrder({"contextInfo", "type", "eventTime", "recordTime", "eventTimeZoneOffset", "eventID", "certificationInfo", "errorDeclaration", "parentID", "childEPCs", "childQuantityList", "action", "bizStep", "disposition", "readPoint", "bizLocation", "bizTransactionList", "sourceList", "destinationList", "sensorElementList", "userExtensions"})
 public class AssociationEvent extends EPCISEvent implements XmlSupportExtension {
   @JsonProperty(required = true)
   @XmlElement(name = "action", required = true)

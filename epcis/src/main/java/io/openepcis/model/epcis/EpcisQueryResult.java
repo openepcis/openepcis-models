@@ -16,13 +16,15 @@
 package io.openepcis.model.epcis;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
+import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 import jakarta.xml.bind.annotation.XmlAccessType;
 import jakarta.xml.bind.annotation.XmlAccessorType;
 import jakarta.xml.bind.annotation.XmlElement;
 import jakarta.xml.bind.annotation.XmlType;
 
 @JsonInclude(JsonInclude.Include.NON_NULL)
-@XmlType(name = "EpcisQueryResult", propOrder = {"subscriptionID", "queryName", "queryType", "resultsBody"})
+@XmlType(name = "EpcisQueryResult", propOrder = {"queryName", "subscriptionID", "queryType", "resultsBody"})
+@JsonPropertyOrder({"queryName", "subscriptionID", "queryType", "resultsBody"})
 @XmlAccessorType(XmlAccessType.FIELD)
 public class EpcisQueryResult {
   @XmlElement

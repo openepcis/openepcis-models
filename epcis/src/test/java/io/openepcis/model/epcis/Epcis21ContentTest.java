@@ -35,6 +35,7 @@ import java.io.StringReader;
 import java.io.StringWriter;
 import java.util.List;
 import java.util.Map;
+import java.util.regex.Pattern;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -92,6 +93,22 @@ class Epcis21ContentTest {
     assertTrue(xml.contains("kept"), xml);
   }
 
+  @ParameterizedTest(name = "{0}")
+  @ValueSource(strings = {"ObjectEvent", "AggregationEvent", "TransactionEvent", "TransformationEvent", "AssociationEvent"})
+  void timeFieldsFollowTheOrderOfTheSchemas(final String type) throws Exception {
+    final String json = EVENT.formatted("\"recordTime\": \"2026-01-01T11:00:00Z\", \"eventID\": \"urn:uuid:1\"");
+    final EPCISEvent event = JSON.readValue(json.replace("ObjectEvent", type), EPCISEvent.class);
+
+    assertOrder(event, "eventTime", "recordTime", "eventTimeZoneOffset", "eventID");
+  }
+
+  @Test
+  void queryResultFollowsTheOrderOfTheSchemas() throws Exception {
+    final EpcisQueryResult result = new EpcisQueryResult("s1", "q1", null, new QueryResultsBody(List.of()));
+
+    assertOrder(result, "queryName", "subscriptionID", "resultsBody");
+  }
+
   @ParameterizedTest(name = "bizStep {0}")
   @ValueSource(strings = {"cleaning", "entering", "exiting", "notifying", "releasing"})
   void newBizStep(final String word) throws Exception {
@@ -128,6 +145,21 @@ class Epcis21ContentTest {
     final String xml = toXml(event);
     assertTrue(xml.contains("\"urn:epcglobal:cbv:btt:" + word + "\""), xml);
     assertEquals(word, fromXml(xml).getBizTransactionList().get(0).getType());
+  }
+
+  /** The XSD requires this order. JSON has no order, there it only keeps the output uniform. */
+  @SuppressWarnings("unchecked")
+  private static <T> void assertOrder(final T value, final String... fields) throws Exception {
+    final Class<T> type = (Class<T>) value.getClass();
+    final StringWriter xml = new StringWriter();
+    JAXBContextFactory.createContext(new Class[] {type}, Map.of())
+        .createMarshaller()
+        .marshal(new JAXBElement<>(new QName("test"), type, value), xml);
+    final Pattern names = Pattern.compile("[<\"](" + String.join("|", fields) + ")[/>\"]");
+
+    for (final String output : List.of(xml.toString(), JSON.writeValueAsString(value))) {
+      assertEquals(List.of(fields), names.matcher(output).results().map(field -> field.group(1)).toList(), output);
+    }
   }
 
   private static ObjectEvent event(final String field) throws Exception {
