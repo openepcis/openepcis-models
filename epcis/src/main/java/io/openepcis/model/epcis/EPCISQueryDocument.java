@@ -70,6 +70,9 @@ public class EPCISQueryDocument {
     // Regex to detect versioned GS1 EPCIS context URLs
     private static final Pattern EPCIS_CTX_PATTERN = Pattern.compile("^https://ref\\.gs1\\.org/standards/epcis/([0-9]+\\.[0-9]+\\.[0-9]+)/epcis-context\\.jsonld$");
 
+    // Documents with schemaVersion 2.0 need the 2.0 context, also after a newer EPCIS version is live
+    private static final String DEFAULT_CONTEXT = EPCISVersion.VERSION_2_0_1.getJSONContext();
+
     public EPCISQueryDocument(EPCISQueryBody epcisBody, Optional<String> epcisVersionMax) {
         this.epcisBody = epcisBody;
         this.type = CommonConstants.EPCIS_QUERY_DOC;
@@ -82,6 +85,22 @@ public class EPCISQueryDocument {
     }
 
     /**
+     * Query result in the EPCIS version the caller asked for: it sets the schemaVersion and the GS1
+     * context link. The content of the events is not changed.
+     *
+     * @param epcisBody the EPCIS query body
+     * @param epcisVersion the requested version, 2.0.0 or higher (EPCIS 1.x has no JSON-LD context)
+     */
+    public EPCISQueryDocument(EPCISQueryBody epcisBody, EPCISVersion epcisVersion) {
+        this(epcisBody, Optional.empty());
+        this.schemaVersion = epcisVersion.getDocumentVersion();
+        final String contextLink = epcisVersion.getJSONContext();
+        // The events may have been captured with the links of other EPCIS versions
+        this.context.replaceAll(entry -> isEpcisContext(entry) ? contextLink : entry);
+        this.context = new ArrayList<>(new LinkedHashSet<>(this.context));
+    }
+
+    /**
      * Constructor for backward compatibility.
      * @param epcisBody the EPCIS query body
      * @deprecated Use {@link #EPCISQueryDocument(EPCISQueryBody, Optional)} instead.
@@ -90,6 +109,10 @@ public class EPCISQueryDocument {
     @Deprecated(forRemoval = true)
     public EPCISQueryDocument(EPCISQueryBody epcisBody) {
         this(epcisBody, Optional.empty());
+    }
+
+    private static boolean isEpcisContext(final Object entry) {
+        return entry instanceof String url && (EPCISVersion.getDefaultJSONContext().equals(url) || EPCIS_CTX_PATTERN.matcher(url).matches());
     }
 
     private static String resolveContextUrl(final String url, final String epcisVersionMax) {
@@ -110,7 +133,7 @@ public class EPCISQueryDocument {
         final Optional<EPCISVersion> captured = EPCISVersion.fromString(capturedVersion);
         final Optional<EPCISVersion> platform = EPCISVersion.fromString(epcisVersionMax);
         if (captured.isPresent() && platform.isPresent() && captured.get().compareTo(platform.get()) <= 0) {
-            return CommonConstants.EPCIS_DEFAULT_NAMESPACE;
+            return DEFAULT_CONTEXT;
         }
         // Unknown / future version: keep the versioned URL as is.
         return url;
@@ -120,7 +143,7 @@ public class EPCISQueryDocument {
         final List<Object> result = new ArrayList<>();
         // If no events → return default context
         if (CollectionUtils.isEmpty(events)) {
-            result.add(CommonConstants.EPCIS_DEFAULT_NAMESPACE);
+            result.add(DEFAULT_CONTEXT);
             return result;
         }
         final Set<String> urlContexts = new LinkedHashSet<>();
@@ -226,9 +249,9 @@ public class EPCISQueryDocument {
 
     private String normalizeDefaultContext(String epcisVersionMax) {
         if (epcisVersionMax == null || epcisVersionMax.isEmpty()) {
-            return CommonConstants.EPCIS_DEFAULT_NAMESPACE;
+            return DEFAULT_CONTEXT;
         }
-        return resolveContextUrl(CommonConstants.EPCIS_DEFAULT_NAMESPACE, epcisVersionMax);
+        return resolveContextUrl(DEFAULT_CONTEXT, epcisVersionMax);
     }
 
     public List<Object> getContext() {

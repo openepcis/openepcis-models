@@ -18,8 +18,8 @@ package io.openepcis.model.dto;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import io.openepcis.constants.EPCISVersion;
 import io.openepcis.model.epcis.EPCISEvent;
-import io.openepcis.model.epcis.constants.CommonConstants;
 import io.openepcis.model.epcis.exception.QueryExecutionException;
 import io.openepcis.model.epcis.modifier.CommonExtensionModifier;
 import jakarta.xml.bind.annotation.*;
@@ -49,7 +49,7 @@ public class EPCISEventResponse {
 
   private List<Object> getContextInfoFromEvent(EPCISEvent epcisEvent) {
     List<Object> contextInfoList = new ArrayList<>();
-    contextInfoList.add(CommonConstants.EPCIS_DEFAULT_NAMESPACE);
+    contextInfoList.add(EPCISVersion.DEFAULT.getJSONContext());
     HashMap<String, Object> contextInfoMap = convertContextInfoToMap(epcisEvent);
     contextInfoMap.forEach((k, v) -> contextInfoList.add(Map.of(k, v)));
     return contextInfoList;

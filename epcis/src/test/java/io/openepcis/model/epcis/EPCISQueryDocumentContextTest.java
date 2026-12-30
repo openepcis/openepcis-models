@@ -15,6 +15,7 @@
  */
 package io.openepcis.model.epcis;
 
+import io.openepcis.constants.EPCISVersion;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -58,11 +59,11 @@ class EPCISQueryDocumentContextTest {
     }
 
     private static EPCISQueryDocument documentOf(final Optional<String> maxVersion, final EPCISEvent... events) {
-        return new EPCISQueryDocument(
-                new EPCISQueryBody(EpcisQueryResult.builder()
-                        .resultsBody(new QueryResultsBody(List.of(events)))
-                        .build()),
-                maxVersion);
+        return new EPCISQueryDocument(bodyOf(List.of(events)), maxVersion);
+    }
+
+    private static EPCISQueryBody bodyOf(final List<EPCISEvent> events) {
+        return new EPCISQueryBody(EpcisQueryResult.builder().resultsBody(new QueryResultsBody(events)).build());
     }
 
     private static String link(final String version) {
@@ -161,5 +162,25 @@ class EPCISQueryDocumentContextTest {
 
         assertEquals(List.of(link(expected)), document.getContext());
         assertEquals("2.0", document.getSchemaVersion());
+    }
+
+    @ParameterizedTest(name = "requested version {0} -> schemaVersion {1}, link {2}")
+    @DisplayName("A requested version sets schemaVersion and one context link, whatever the events were captured with")
+    @CsvSource({"2.0.0, 2.0, live", "2.0.1, 2.0, live", "2.1.0, 2.1, 2.1.0"})
+    void requestedVersion(final String requested, final String schemaVersion, final String expected) {
+        final List<EPCISEvent> events = new ArrayList<>();
+        for (final String captured : List.of("live", "2.0.0", "2.0.1", "2.1.0")) {
+            final ObjectEvent event = new ObjectEvent();
+            event.setContextInfo(new ArrayList<>(List.of(link(captured), ACME, Map.of("acme", ACME))));
+            events.add(event);
+        }
+        final EPCISVersion version = EPCISVersion.fromString(requested).orElseThrow();
+
+        final EPCISQueryDocument document = new EPCISQueryDocument(bodyOf(events), version);
+        assertEquals(List.of(link(expected), ACME, Map.of("acme", ACME)), document.getContext());
+        assertEquals(schemaVersion, document.getSchemaVersion());
+
+        // no events: the link of the requested version all the same
+        assertEquals(List.of(link(expected)), new EPCISQueryDocument(bodyOf(List.of()), version).getContext());
     }
 }

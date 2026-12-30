@@ -41,6 +41,10 @@ public class CommonConstants {
   public static final String EPCIS_BODY = "epcisBody";
   public static final String EVENT_LIST = "eventList";
   public static final String EPCIS_HEADER = "epcisHeader";
+  /**
+   * @deprecated Use {@link io.openepcis.constants.EPCISVersion#getJSONContext()}, which knows the link of each EPCIS version.
+   */
+  @Deprecated
   public static final String EPCIS_DEFAULT_NAMESPACE =
       "https://ref.gs1.org/standards/epcis/epcis-context.jsonld";
   public static final String _SOURCE = "_source";
