@@ -8,7 +8,7 @@
 
 <h1 align="center">OpenEPCIS Models</h1>
 
-Java model classes for [EPCIS](https://www.gs1.org/standards/epcis) 2.0 documents, events, master data and REST API messages. The same class reads and writes EPCIS 2.0 JSON/JSON-LD and EPCIS XML, so you do not need to keep two sets of models in sync.
+Java model classes for [EPCIS](https://www.gs1.org/standards/epcis) 2.0 and 2.1 documents, events, master data and REST API messages. The same class reads and writes EPCIS JSON/JSON-LD and EPCIS XML, so you do not need to keep two sets of models in sync.
 
 ## Why
 
@@ -81,7 +81,24 @@ System.out.println(converted.getBizStep());          // https://ref.gs1.org/cbv/
 System.out.println(converted.getReadPoint().getId());// https://id.gs1.org/414/0614141073467/254/1234
 ```
 
-Use `EPCFormat.Always_EPC_URN` with `CBVFormat.Always_URN` for the other direction, and `No_Preference` to leave values untouched.
+Use `EPCFormat.Always_EPC_URN` with `CBVFormat.Always_URN` for the other direction, and `Never_Translates` to leave values untouched. Identifiers inside `masterDataAvailableFor` follow the same format as `epcList`, `quantityList` and `readPoint`.
+
+### EPCIS 2.1
+
+The event classes are the same for EPCIS 2.0 and 2.1. A query result says 2.0 by default; pass the version when the caller asks for 2.1:
+
+```java
+EPCISQueryBody body = new EPCISQueryBody(EpcisQueryResult.builder()
+        .resultsBody(new QueryResultsBody(List.of(event)))
+        .build());
+
+EPCISQueryDocument document = new EPCISQueryDocument(body, EPCISVersion.VERSION_2_1_0);
+
+System.out.println(document.getSchemaVersion()); // 2.1
+System.out.println(document.getContext());       // [https://ref.gs1.org/standards/epcis/2.1.0/epcis-context.jsonld]
+```
+
+`masterDataAvailableFor` without a prefix is new in EPCIS 2.1 and exists only in JSON, so it is left out when an event is written as XML. `gs1:masterDataAvailableFor` is written like any other extension.
 
 ### Quarkus
 
