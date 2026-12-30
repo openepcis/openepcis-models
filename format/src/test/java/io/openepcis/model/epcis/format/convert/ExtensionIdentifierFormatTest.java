@@ -17,11 +17,13 @@ package io.openepcis.model.epcis.format.convert;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
+import io.openepcis.constants.EPCIS;
 import io.openepcis.model.epcis.EPCISEvent;
 import io.openepcis.model.epcis.ObjectEvent;
 import io.openepcis.model.epcis.format.CBVFormat;
 import io.openepcis.model.epcis.format.EPCFormat;
 import io.openepcis.model.epcis.format.FormatPreference;
+import java.util.List;
 import java.util.Map;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
@@ -47,6 +49,34 @@ class ExtensionIdentifierFormatTest {
     final EPCISEvent translated = EventFormatConverter.translate(event, FormatPreference.getInstance(format, CBVFormat.Never_Translates), null);
 
     assertEquals(Map.of("ex:info", Map.of(name, expected)), translated.getUserExtensions());
+  }
+
+  @ParameterizedTest(name = "{0} as {1}: {2}")
+  @CsvSource({
+    // serial, lot, GTIN, location, web page
+    DL + "/21/1,                             Always_EPC_URN,          urn:epc:id:sgtin:9521141.012345.1",
+    DL + "/10/A1,                            Always_EPC_URN,          urn:epc:class:lgtin:9521141.012345.A1",
+    DL + ",                                  Always_EPC_URN,          urn:epc:idpat:sgtin:9521141.012345.*",
+    "https://id.gs1.org/414/9521141123454,   Always_EPC_URN,          urn:epc:id:sgln:9521141.12345.0",
+    "https://example.com/product/1,          Always_EPC_URN,          https://example.com/product/1",
+    "urn:epc:id:sgtin:9521141.012345.1,      Always_GS1_Digital_Link, " + DL + "/21/1",
+    "urn:epc:class:lgtin:9521141.012345.A1,  Always_GS1_Digital_Link, " + DL + "/10/A1",
+    "urn:epc:idpat:sgtin:9521141.012345.*,   Always_GS1_Digital_Link, " + DL,
+    "urn:epc:class:lgtin:9521141.012345.A1,  No_Preference,           " + DL + "/10/A1",
+    DL + "/10/A1,                            Never_Translates,        " + DL + "/10/A1"
+  })
+  void masterDataAvailableFor(final String captured, final EPCFormat format, final String expected) {
+    for (final String name : EPCIS.MASTER_DATA_AVAILABLE_FOR_NAMES) {
+      // an entry is a plain link or an object with id, @id or gs1:id; its other fields stay as they are
+      final ObjectEvent event = ObjectEvent.objectEventBuilder().userExtensions(Map.of(name, entries(captured))).build();
+      final EPCISEvent translated = EventFormatConverter.translate(event, FormatPreference.getInstance(format, CBVFormat.Never_Translates), null);
+
+      assertEquals(Map.of(name, entries(expected)), translated.getUserExtensions());
+    }
+  }
+
+  private static List<Object> entries(final String identifier) {
+    return List.of(identifier, Map.of("id", identifier, "ex:lot", DL + "/10/A1"), Map.of("@id", identifier, "netContent", 5), Map.of("gs1:id", identifier));
   }
 
   @ParameterizedTest(name = "{0}: {1} {2}")

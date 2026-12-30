@@ -25,6 +25,7 @@ import jakarta.xml.bind.JAXBElement;
 import jakarta.xml.bind.JAXBException;
 import org.eclipse.persistence.jaxb.JAXBContextFactory;
 import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 
@@ -36,6 +37,7 @@ import java.util.List;
 import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /** EPCIS 2.1 and CBV 2.1 content in the event classes, which are the same for 2.0 and 2.1. */
@@ -76,6 +78,18 @@ class Epcis21ContentTest {
 
       assertEquals(input.get(name), JSON.readTree(JSON.writeValueAsString(event)).get(name));
     }
+  }
+
+  @Test
+  void plainMasterDataAvailableForIsNotWrittenToXml() throws Exception {
+    final String entry = "{\"id\": \"https://id.gs1.org/01/09521141123454/21/1\"}";
+    final ObjectEvent event = event("\"masterDataAvailableFor\": [%1$s], \"gs1:masterDataAvailableFor\": [%1$s], \"note\": \"kept\"".formatted(entry));
+    final String xml = toXml(event);
+
+    assertFalse(xml.contains("<masterDataAvailableFor"), xml);
+    // the 2.0 form with the gs1 namespace is an extension like any other
+    assertTrue(xml.contains(":masterDataAvailableFor"), xml);
+    assertTrue(xml.contains("kept"), xml);
   }
 
   @ParameterizedTest(name = "bizStep {0}")

@@ -15,11 +15,13 @@
  */
 package io.openepcis.model.epcis.format.convert;
 
+import io.openepcis.constants.EPCIS;
 import io.openepcis.model.epcis.format.EPCFormat;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 /**
  * Applies an {@link EPCFormat} preference to the GS1-identifier values found inside user-extension
@@ -32,8 +34,15 @@ import java.util.Map;
  * {@code String} leaf, translate the value with {@link IdentifierFormatUtil#translateUserExtensionEpc}
  * using the leaf's map key (for elements of a list, the list's own key); recurse into nested maps and
  * lists; pass non-string leaves through unchanged.
+ *
+ * <p>The identifiers of {@code masterDataAvailableFor} follow the format of {@code epcList} and {@code
+ * quantityList}, see {@link IdentifierFormatUtil#translateMasterDataIdentifier}.
  */
 final class UserExtensionFormatUtil {
+
+  // The identifier of a masterDataAvailableFor entry; XML documents also use <gs1:id>
+  private static final Set<String> IDENTIFIER_KEYS =
+      Set.of(EPCIS.ID, EPCIS.AT_ID, EPCIS.GS1_PREFIX + EPCIS.ID);
 
   private UserExtensionFormatUtil() {}
 
@@ -61,11 +70,16 @@ final class UserExtensionFormatUtil {
   @SuppressWarnings("unchecked")
   private static Object translateValue(
       final String key, final Object value, final EPCFormat epcFormat) {
+    final boolean masterData = EPCIS.MASTER_DATA_AVAILABLE_FOR_NAMES.contains(key);
     if (value instanceof Map<?, ?> map) {
       final Map<String, Object> out = new LinkedHashMap<>();
       for (final Map.Entry<?, ?> e : map.entrySet()) {
         final String childKey = String.valueOf(e.getKey());
-        out.put(childKey, translateValue(childKey, e.getValue(), epcFormat));
+        if (masterData && IDENTIFIER_KEYS.contains(childKey) && e.getValue() instanceof String id) {
+          out.put(childKey, IdentifierFormatUtil.translateMasterDataIdentifier(id, epcFormat));
+        } else {
+          out.put(childKey, translateValue(childKey, e.getValue(), epcFormat));
+        }
       }
       return out;
     } else if (value instanceof List<?> list) {
@@ -76,6 +90,9 @@ final class UserExtensionFormatUtil {
       }
       return out;
     } else if (value instanceof String stringValue) {
+      if (masterData) {
+        return IdentifierFormatUtil.translateMasterDataIdentifier(stringValue, epcFormat);
+      }
       return IdentifierFormatUtil.translateUserExtensionEpc(key, stringValue, epcFormat);
     }
     return value;

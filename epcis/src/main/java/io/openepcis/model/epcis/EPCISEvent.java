@@ -15,28 +15,29 @@
  */
 package io.openepcis.model.epcis;
 
-import io.openepcis.model.epcis.util.CbvTerms;
-import static com.fasterxml.jackson.annotation.JsonFormat.Feature.ADJUST_DATES_TO_CONTEXT_TIME_ZONE;
-import static com.fasterxml.jackson.annotation.JsonFormat.Feature.WRITE_DATE_TIMESTAMPS_AS_NANOSECONDS;
-import static io.openepcis.constants.EPCIS.EPCIS_DEFAULT_NAMESPACES;
 import com.fasterxml.jackson.annotation.*;
 import com.fasterxml.jackson.annotation.JsonInclude.Include;
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
 import com.fasterxml.jackson.databind.annotation.JsonSerialize;
+import io.openepcis.constants.EPCIS;
 import io.openepcis.identifiers.converter.util.ConverterUtil;
 import io.openepcis.model.epcis.extension.OpenEPCISExtension;
 import io.openepcis.model.epcis.extension.OpenEPCISSupport;
 import io.openepcis.model.epcis.modifier.*;
+import io.openepcis.model.epcis.util.CbvTerms;
 import io.openepcis.model.epcis.util.ConversionNamespaceContext;
 import jakarta.xml.bind.Marshaller;
 import jakarta.xml.bind.Unmarshaller;
 import jakarta.xml.bind.annotation.*;
 import jakarta.xml.bind.annotation.adapters.XmlJavaTypeAdapter;
+
+import javax.xml.parsers.ParserConfigurationException;
 import java.io.Serializable;
 import java.time.OffsetDateTime;
 import java.util.*;
-import javax.xml.parsers.ParserConfigurationException;
-import org.apache.commons.collections4.CollectionUtils;
+
+import static com.fasterxml.jackson.annotation.JsonFormat.Feature.ADJUST_DATES_TO_CONTEXT_TIME_ZONE;
+import static com.fasterxml.jackson.annotation.JsonFormat.Feature.WRITE_DATE_TIMESTAMPS_AS_NANOSECONDS;
 
 @JsonTypeInfo(use = JsonTypeInfo.Id.NAME, visible = false, property = "type")
 @JsonSubTypes({@JsonSubTypes.Type(value = ObjectEvent.class, name = "ObjectEvent"), @JsonSubTypes.Type(value = TransformationEvent.class, name = "TransformationEvent"), @JsonSubTypes.Type(value = AggregationEvent.class, name = "AggregationEvent"), @JsonSubTypes.Type(value = AssociationEvent.class, name = "AssociationEvent"), @JsonSubTypes.Type(value = TransactionEvent.class, name = "TransactionEvent")})
@@ -158,7 +159,10 @@ public class EPCISEvent implements Serializable, OpenEPCISSupport {
       // for creating properly namespaced XML elements
       final ConversionNamespaceContext nsContext = openEPCISExtension != null ? openEPCISExtension.getConversionNamespaceContext() : null;
       final ExtensionsModifier extensionsModifier = new ExtensionsModifier(nsContext);
-      anyElements = extensionsModifier.createXmlElement(userExtensions);
+      // masterDataAvailableFor is for JSON only, and an XML extension without a namespace is not valid
+      final Map<String, Object> xmlExtensions = new LinkedHashMap<>(userExtensions);
+      xmlExtensions.remove(EPCIS.MASTER_DATA_AVAILABLE_FOR);
+      anyElements = extensionsModifier.createXmlElement(xmlExtensions);
       userExtensions = new HashMap<>();
     }
     // Call the method to convert the BearStrings during JSON->XML conversion
