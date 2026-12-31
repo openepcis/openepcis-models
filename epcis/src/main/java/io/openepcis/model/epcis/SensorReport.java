@@ -190,7 +190,7 @@ public class SensorReport implements Serializable, NamespaceContextAware {
    * term of the context, would read as a relative IRI, and the JSON schema refuses it. Anything
    * else is kept.
    */
-  static String toJsonSensorType(final String type) {
+  public static String toJsonSensorType(final String type) {
     final String normalized = FORMER_GS1_VOC.matcher(type).replaceFirst(EPCIS.GS1_VOC_DOMAIN);
     String local;
     if (normalized.startsWith(EPCIS.GS1_PREFIX)) {
