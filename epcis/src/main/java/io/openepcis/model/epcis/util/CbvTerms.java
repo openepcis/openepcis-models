@@ -16,7 +16,9 @@
 package io.openepcis.model.epcis.util;
 
 import io.openepcis.constants.EPCIS;
+import io.openepcis.constants.EPCISVersion;
 import io.openepcis.identifiers.converter.util.ConverterUtil;
+import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
@@ -55,6 +57,25 @@ public final class CbvTerms {
                   EPCIS.ERROR_REASON_URN_PREFIX))
           .collect(Collectors.toUnmodifiableSet());
 
+  // CBV terms by the EPCIS version that added them, as Web URI
+  private static final Map<EPCISVersion, Set<String>> ADDED_TERMS =
+      Map.of(
+          EPCISVersion.VERSION_2_1_0,
+          Set.of(
+              EPCIS.BIZ_STEP_WEBURI_CBV_PREFIX + "cleaning",
+              EPCIS.BIZ_STEP_WEBURI_CBV_PREFIX + "entering",
+              EPCIS.BIZ_STEP_WEBURI_CBV_PREFIX + "exiting",
+              EPCIS.BIZ_STEP_WEBURI_CBV_PREFIX + "notifying",
+              EPCIS.BIZ_STEP_WEBURI_CBV_PREFIX + "releasing",
+              EPCIS.DISPOSITION_WEBURI_CBV_PREFIX + "delivered",
+              EPCIS.DISPOSITION_WEBURI_CBV_PREFIX + "delivered_signed",
+              EPCIS.DISPOSITION_WEBURI_CBV_PREFIX + "delivered_unattended",
+              EPCIS.DISPOSITION_WEBURI_CBV_PREFIX + "delivered_unattended_safe",
+              EPCIS.DISPOSITION_WEBURI_CBV_PREFIX + "held",
+              EPCIS.DISPOSITION_WEBURI_CBV_PREFIX + "released",
+              EPCIS.DISPOSITION_WEBURI_CBV_PREFIX + "subject_to_regulation",
+              EPCIS.BIZ_TRANSACTION_WEBURI_CBV_PREFIX + "sto"));
+
   private CbvTerms() {}
 
   /** The bare term if {@code value} is a standard form of one, otherwise {@code value} itself. */
@@ -64,5 +85,24 @@ public final class CbvTerms {
       return value;
     }
     return STANDARD_PREFIXES.contains(value.substring(0, value.length() - bare.length())) ? bare : value;
+  }
+
+  /**
+   * The value as the JSON of an EPCIS 2.x version writes it. A bare term that the version does not
+   * know yet becomes its Web URI. From 2.1 on JSON has only the bare term.
+   *
+   * @param webUriPrefix Web URI prefix of the field, e.g. {@link EPCIS#BIZ_STEP_WEBURI_CBV_PREFIX}
+   */
+  public static String forJson(final String value, final String webUriPrefix, final EPCISVersion version) {
+    final boolean addedLater =
+        ADDED_TERMS.entrySet().stream()
+            .anyMatch(
+                added ->
+                    added.getKey().compareTo(version) > 0
+                        && added.getValue().contains(webUriPrefix + value));
+    if (addedLater) {
+      return webUriPrefix + value;
+    }
+    return version.compareTo(EPCISVersion.VERSION_2_1_0) >= 0 ? bare(value) : value;
   }
 }

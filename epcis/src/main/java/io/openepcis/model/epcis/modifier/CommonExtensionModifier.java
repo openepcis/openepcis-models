@@ -27,6 +27,7 @@ import javax.xml.namespace.QName;
 import java.util.*;
 import static io.openepcis.constants.EPCIS.EPCIS_DEFAULT_NAMESPACES;
 import static io.openepcis.constants.EPCIS.PROTECTED_NAMESPACE_OF_CONTEXT;
+import static io.openepcis.constants.EPCIS.PROTECTED_NAMESPACE_URIS;
 
 public class CommonExtensionModifier {
     /**
@@ -62,8 +63,11 @@ public class CommonExtensionModifier {
             // (e.g., ns0, ns3, ns4 all mapping to http://example.com/cbvmda/)
             // The populateEventNamespaces method uses putIfAbsent to handle duplicate prefixes safely
             if (!StringUtils.isEmpty(namespaceURI) && !PROTECTED_NAMESPACE_OF_CONTEXT.contains(namespaceURI)) {
-                if (nsContext != null) {
-                    nsContext.populateEventNamespaces(namespaceURI, valueElement.getPrefix());
+                final String prefix = valueElement.getPrefix();
+                // An EPCIS namespace without a prefix is no extension namespace, so it gets none
+                if (nsContext != null && (!StringUtils.isEmpty(prefix) || !PROTECTED_NAMESPACE_URIS.contains(namespaceURI))) {
+                    // JSON needs a prefix: <note xmlns="https://example.com/"> becomes ns1:note
+                    nodeName = nsContext.registerExtensionNamespace(namespaceURI, prefix) + ":" + valueElement.getLocalName();
                 }
             }
             // If the element contains the default namespace but contains different prefix then replace

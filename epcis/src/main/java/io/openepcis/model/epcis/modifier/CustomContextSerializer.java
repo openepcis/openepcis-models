@@ -20,7 +20,7 @@ import static io.openepcis.constants.EPCIS.EPCIS_DEFAULT_NAMESPACES;
 import com.fasterxml.jackson.core.JsonGenerator;
 import com.fasterxml.jackson.databind.JsonSerializer;
 import com.fasterxml.jackson.databind.SerializerProvider;
-import io.openepcis.model.epcis.constants.CommonConstants;
+import io.openepcis.constants.EPCISVersion;
 import io.openepcis.model.epcis.util.ConversionNamespaceContext;
 import java.io.IOException;
 import java.util.Collections;
@@ -44,7 +44,7 @@ public class CustomContextSerializer extends JsonSerializer<List<Object>> {
       // NOTE: This fix is made temporarily until namespaceResolver is improved
       if (contextValue.contains("bareevent")) {
         jsonGenerator.writeStartArray();
-        jsonGenerator.writeString(CommonConstants.EPCIS_DEFAULT_NAMESPACE);
+        jsonGenerator.writeString(EPCISVersion.DEFAULT.getJSONContext());
         contextValue.stream()
             .filter(Map.class::isInstance)
             .forEach(

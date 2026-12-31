@@ -18,6 +18,7 @@ package io.openepcis.model.epcis.format.convert;
 import io.openepcis.constants.EPCIS;
 import io.openepcis.core.exception.ValidationException;
 import io.openepcis.identifiers.converter.util.ConverterUtil;
+import io.openepcis.model.epcis.constants.CommonConstants;
 import io.openepcis.model.epcis.format.EPCFormat;
 import java.util.List;
 import java.util.Map;
@@ -145,6 +146,38 @@ final class IdentifierFormatUtil {
       // Always_GS1_Digital_Link and No_Preference both render the canonical Digital Link
       default -> canonicalDL;
     };
+  }
+
+  /**
+   * Translate the identifier of a {@code masterDataAvailableFor} entry. It points to an EPC, a lot, a
+   * GTIN or a location of the event, so it gets the format that {@code epcList} and {@code
+   * quantityList} get.
+   */
+  static String translateMasterDataIdentifier(final String captured, final EPCFormat format) {
+    if (StringUtils.isEmpty(captured) || !isGS1Identifier(captured)) {
+      return captured;
+    }
+    try {
+      if (captured.startsWith(EPCIS.URN)) {
+        final boolean classLevel = captured.startsWith(CommonConstants.EPC_CLASS_URN_PREFIX) || captured.startsWith(CommonConstants.EPC_IDPAT_URN_PREFIX);
+        final String digitalLink = classLevel ? ConverterUtil.toURIForClassLevelIdentifier(captured) : ConverterUtil.toURI(captured);
+        return select(format, captured, captured, digitalLink, true);
+      }
+      final Map<String, String> forms = toInstanceOrClassUrn(captured);
+      return select(format, captured, forms.get("asURN"), forms.get("canonicalDL"), true);
+    } catch (final ValidationException _) {
+      // no GS1 identifier, for example the address of a web page
+      return captured;
+    }
+  }
+
+  // A Digital Link does not say if it names one item (serial, SSCC, GLN) or a class (lot, GTIN)
+  private static Map<String, String> toInstanceOrClassUrn(final String digitalLink) {
+    try {
+      return ConverterUtil.toURN(digitalLink);
+    } catch (final ValidationException _) {
+      return ConverterUtil.toURNForClassLevelIdentifier(digitalLink);
+    }
   }
 
   static boolean isGS1Identifier(final String value) {

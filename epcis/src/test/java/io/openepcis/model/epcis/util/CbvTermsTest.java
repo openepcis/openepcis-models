@@ -17,6 +17,8 @@ package io.openepcis.model.epcis.util;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
+import io.openepcis.constants.EPCIS;
+import io.openepcis.constants.EPCISVersion;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 
@@ -37,5 +39,27 @@ class CbvTermsTest {
   })
   void bareOnlyForExactStandardForms(final String value, final String expected) {
     assertEquals(expected, CbvTerms.bare(value));
+  }
+
+  @ParameterizedTest(name = "{0} in JSON {1} -> {2}")
+  @CsvSource({
+    "cleaning, VERSION_2_0_0, https://ref.gs1.org/cbv/BizStep-cleaning",
+    "cleaning, VERSION_2_0_1, https://ref.gs1.org/cbv/BizStep-cleaning",
+    "cleaning, VERSION_2_1_0, cleaning",
+    "https://ref.gs1.org/cbv/BizStep-cleaning, VERSION_2_0_0, https://ref.gs1.org/cbv/BizStep-cleaning",
+    "https://ref.gs1.org/cbv/BizStep-cleaning, VERSION_2_1_0, cleaning",
+    "shipping, VERSION_2_0_0, shipping",
+    "https://ref.gs1.org/cbv/BizStep-shipping, VERSION_2_0_0, https://ref.gs1.org/cbv/BizStep-shipping",
+    "https://ref.gs1.org/cbv/BizStep-shipping, VERSION_2_1_0, shipping",
+    // a new disposition is not a bizStep, and an own value stays as captured
+    "held, VERSION_2_0_0, held",
+    "https://example.com/my, VERSION_2_1_0, https://example.com/my",
+    ", VERSION_2_0_0,",
+    ", VERSION_2_1_0,"
+  })
+  void jsonFormFollowsTheVersion(
+      final String value, final EPCISVersion version, final String expected) {
+    assertEquals(
+        expected, CbvTerms.forJson(value, EPCIS.BIZ_STEP_WEBURI_CBV_PREFIX, version));
   }
 }
