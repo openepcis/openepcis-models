@@ -49,8 +49,8 @@ public class CertificationInfoXmlAdapter extends XmlAdapter<Object, Object> {
         list.add(childNodes.item(0).getNodeValue());
       }
 
-      // Todo we may need to support the complete list in EPCIS 2.1 instead of just 1 element in XML
-      // as per EPCIS 2.0
+      // Todo we may need to support the complete list in EPCIS 2.1 (not ratified as of 01/2027)
+      // instead of just 1 element in XML as per EPCIS 2.0
       /*
       // If there are multiple child nodes, treat it as a list
       for (int c = 0; c < childNodes.getLength(); c++) {
@@ -88,8 +88,8 @@ public class CertificationInfoXmlAdapter extends XmlAdapter<Object, Object> {
       element.setTextContent(infoList.get(0));
       return element;
 
-      // Todo we may need to support the complete list in EPCIS 2.1 instead of just 1 element in XML
-      // as per EPCIS 2.0
+      // Todo we may need to support the complete list in EPCIS 2.1 (not ratified as of 01/2027)
+      // instead of just 1 element in XML as per EPCIS 2.0
       /*
        final Element root = document.createElement("certificationInfo");
       for (final String item : infoList) {
